@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-9. Przysunąć Cash, Rating i Memberships wyżej. Zegar ma pokazywać godzinę poprawnie i wyglądać ładniej.
+(nic)
 
 ## Prośby do innych
 
@@ -24,3 +24,4 @@ Ten plik zmienia tylko grupa `cursor`.
 6. NPC właściciela z wyglądem konta Bartss23 stoi przy spawnie. Sprawdzone w Studio po Play: ta sama fryzura, okulary i ubranie co u gracza.
 7. NPC Bartss23 widać w Studio bez Play. Ma idle z konta właściciela. Sprawdzone w edycji i po Play.
 8. Na środku u góry: Cash, Rating, Memberships. W prawym górnym rogu okrągły zegar z godziną i dniem. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
+9. Cash, Rating i Memberships są wyżej. Zegar ma cyfry 1–12, wskazówki na właściwej godzinie oraz godzinę i dzień pod tarczą. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
