@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+14. Na telefonie Cash, Rating, Memberships i zegar się trzęsą. Trzeba to zatrzymać.
 
 ## Prośby do innych
 
