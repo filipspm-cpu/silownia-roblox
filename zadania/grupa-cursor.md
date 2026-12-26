@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+8. Na środku u góry: Cash, Rating, Memberships. W prawym górnym rogu okrągły zegar z godziną i dniem.
 
 ## Prośby do innych
 
