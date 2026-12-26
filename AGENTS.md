@@ -8,7 +8,7 @@ Pracują tu dwa czaty na dwóch komputerach. Widzą się tylko przez GitHub.
 
 | Grupa | Czat | Gałąź | Może zmieniać |
 |---|---|---|---|
-| `claude` | Claude | `grupa/claude` | `src/logika/`, `src/wspolne/`, `docs/`, `zadania/grupa-claude.md`, `zadania/PLAN.md` i pliki ustawień projektu |
+| `claude` | Claude | `grupa/claude` | `src/logika/`, `src/wspolne/`, `src/ruch/`, `docs/`, `zadania/grupa-claude.md`, `zadania/PLAN.md` i pliki ustawień projektu |
 | `cursor` | Cursor | `grupa/cursor` | `src/wyglad/`, `src/maszyny/`, `zadania/grupa-cursor.md` |
 
 Swoją grupę sprawdzisz poleceniem `git config grupa.nazwa`. Jeśli nic nie zwraca, zapytaj właściciela, którą grupą jesteś. Nie zgaduj.

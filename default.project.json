@@ -11,7 +11,8 @@
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "Wyglad": { "$path": "src/wyglad" }
+        "Wyglad": { "$path": "src/wyglad" },
+        "Ruch": { "$path": "src/ruch" }
       }
     }
   }

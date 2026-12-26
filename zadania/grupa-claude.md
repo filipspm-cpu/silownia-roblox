@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `claude`.
 
 ## Teraz robię
 
-(nic)
+Zadania 2-7 z planu: rozbudowa, budynek i ulica, klienci, pieniądze i opinie, pracownicy, zapis, działanie aplikacji i strony. Dochodzi nowy folder `src/ruch/` (ruch postaci, aut i części maszyn).
 
 ## Prośby do innych
 

@@ -56,4 +56,4 @@ Do przenoszenia skryptów z plików do Studio służy Rojo (https://rojo.space):
 - **Komputer główny:** otwórz właściwą grę, przejdź na gałąź `main`, uruchom `rojo serve` w folderze projektu i kliknij Connect we wtyczce.
 - **Drugi komputer:** to samo, ale na pustej grze testowej i na swojej gałęzi.
 
-Rojo zastępuje w Studio foldery `Wspolne`, `Maszyny`, `Logika` i `Wyglad` zawartością plików. Skryptów w tych folderach nie poprawiaj ręcznie w Studio, bo zmiany znikną.
+Rojo zastępuje w Studio foldery `Wspolne`, `Maszyny`, `Logika`, `Ruch` i `Wyglad` zawartością plików. Skryptów w tych folderach nie poprawiaj ręcznie w Studio, bo zmiany znikną.
