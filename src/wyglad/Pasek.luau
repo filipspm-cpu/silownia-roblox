@@ -514,17 +514,21 @@ function Pasek.utworz(ekran: ScreenGui)
 	end
 
 	local dopasowuje = false
-	local function naturalnyRozmiar(): (number, number)
-		local skala = math.max(skalaSrodka.Scale, 0.01)
-		local szer = srodek.AbsoluteSize.X / skala
-		local wys = srodek.AbsoluteSize.Y / skala
-		if szer < 20 then
-			szer = 458
+	local naturalnaSzer = 458
+	local naturalnaWys = 60
+	local naturalneAktualne = false
+
+	local function zmierzNaturalny()
+		local poprzednia = skalaSrodka.Scale
+		skalaSrodka.Scale = 1
+		local szer = srodek.AbsoluteSize.X
+		local wys = srodek.AbsoluteSize.Y
+		skalaSrodka.Scale = poprzednia
+		if szer >= 20 and wys >= 10 then
+			naturalnaSzer = szer
+			naturalnaWys = wys
+			naturalneAktualne = true
 		end
-		if wys < 10 then
-			wys = 60
-		end
-		return szer, wys
 	end
 
 	local function dopasuj()
@@ -543,7 +547,9 @@ function Pasek.utworz(ekran: ScreenGui)
 		uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		ustawZegarRozmiar(rozmiarZegara)
 
-		local naturalnaSzer, naturalnaWys = naturalnyRozmiar()
+		if not naturalneAktualne then
+			zmierzNaturalny()
+		end
 		local zegarSzer = rozmiarZegara + 10
 		local lewaZegara = szerokosc - margines - zegarSzer
 		local skala = 1
@@ -611,7 +617,6 @@ function Pasek.utworz(ekran: ScreenGui)
 	end
 
 	dopasuj()
-	srodek:GetPropertyChangedSignal("AbsoluteSize"):Connect(dopasuj)
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dopasuj)
 	local kamera = workspace.CurrentCamera
 	if kamera then
@@ -625,9 +630,17 @@ function Pasek.utworz(ekran: ScreenGui)
 			srodek.Ocena.Visible = true
 			srodek.Karnety.Visible = true
 			zegar.Visible = true
-			pieniadze.Text = kasa(stan.pieniadze)
-			ocenaWartosc.Text = ocena(stan.ocena)
-			karnety.Text = tostring(stan.karnety)
+			local tekstKasy = kasa(stan.pieniadze)
+			local tekstOceny = ocena(stan.ocena)
+			local tekstKarnetow = tostring(stan.karnety)
+			local zmieniony = pieniadze.Text ~= tekstKasy or ocenaWartosc.Text ~= tekstOceny or karnety.Text ~= tekstKarnetow
+			pieniadze.Text = tekstKasy
+			ocenaWartosc.Text = tekstOceny
+			karnety.Text = tekstKarnetow
+			if zmieniony or not naturalneAktualne then
+				naturalneAktualne = false
+				dopasuj()
+			end
 			ustawZegar(zegar.Tarcza, stan.minuta, stan.dzien)
 		end,
 	}

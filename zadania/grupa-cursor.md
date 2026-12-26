@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-14. Na telefonie Cash, Rating, Memberships i zegar się trzęsą. Trzeba to zatrzymać.
+(nic)
 
 ## Prośby do innych
 
@@ -29,3 +29,4 @@ Ten plik zmienia tylko grupa `cursor`.
 11. Cash, Rating, Memberships i zegar są wyżej, bliżej górnej krawędzi. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 12. Na telefonie Cash, Rating i Memberships stoją w jednym rzędzie jak na komputerze, a zegar jest w prawym górnym rogu. Na wąskim ekranie zegar jest pod plakietkami, na środku. Sprawdzone w Studio na komputerze, na iPhonie 17 Pro i na iPhonie 7 (poziomo i pionowo).
 13. Na telefonie Cash nie nachodzi już na menu Roblox po lewej. Sprawdzone w Studio na iPhonie 17 Pro poziomo i pionowo, na iPhonie 7 poziomo i na komputerze.
+14. Cash, Rating, Memberships i zegar na telefonie już się nie trzęsą. Sprawdzone w Studio na iPhonie 17 Pro poziomo i pionowo oraz na komputerze.
