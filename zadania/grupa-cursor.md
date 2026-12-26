@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-6. Dodać model NPC właściciela z konta Bartss23 i postawić go w grze.
+(nic)
 
 ## Prośby do innych
 
@@ -21,3 +21,4 @@ Ten plik zmienia tylko grupa `cursor`.
 3. Statystyki są rozłożone po bokach: pieniądze, dzień i godzina po lewej, ocena i karnety po prawej. Bez jednego paska u góry. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 4. Statystyki są bardziej pośrodku boków, a nie przy górze. Po lewej pieniądze osobno, niżej dzień i godzina. Po prawej ocena i karnety. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 5. Cash, Day i Time stoją razem, bez dużej przerwy. Napisy na ekranie i w katalogu są po angielsku. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo). Katalog sprawdzony w pliku, bo sklep jeszcze nie jest na ekranie.
+6. NPC właściciela z wyglądem konta Bartss23 stoi przy spawnie. Sprawdzone w Studio po Play: ta sama fryzura, okulary i ubranie co u gracza.

@@ -6,6 +6,7 @@ local Wspolne = ReplicatedStorage:WaitForChild("Wspolne")
 local Siec = require(Wspolne:WaitForChild("Siec"))
 local Typy = require(Wspolne:WaitForChild("Typy"))
 local Pasek = require(script:WaitForChild("Pasek"))
+local NpcWlasciciel = require(script:WaitForChild("NpcWlasciciel"))
 
 local ekran = Instance.new("ScreenGui")
 ekran.Name = "Silownia"
@@ -15,6 +16,13 @@ ekran.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 ekran.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local pasek = Pasek.utworz(ekran)
+
+task.spawn(function()
+	local ok, err = pcall(NpcWlasciciel.pokaz)
+	if not ok then
+		warn(err)
+	end
+end)
 
 Siec.Zdarzenie.OnClientEvent:Connect(function(nazwa: string, dane: any)
 	if nazwa == "stan" then
