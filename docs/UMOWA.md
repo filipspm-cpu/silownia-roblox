@@ -1,6 +1,6 @@
 # Umowa między grupami
 
-Tu jest wszystko, na czym jedna grupa może polegać u drugiej. Zmienia ją tylko grupa `claude`. Inni wpisują prośbę w swoim pliku w `zadania/`.
+Tu jest wszystko, na czym jedna grupa może polegać u drugiej. Zmienia ją tylko grupa `claude`. Grupa `cursor` wpisuje prośbę w swoim pliku w `zadania/`.
 
 Kształt danych opisuje `src/wspolne/Typy.luau`, liczby `src/wspolne/Stale.luau`.
 
@@ -13,7 +13,7 @@ Kształt danych opisuje `src/wspolne/Typy.luau`, liczby `src/wspolne/Stale.luau`
 - Parking w rzędzie 2 lub 3 wymaga parkingu bliżej ulicy w tej samej kolumnie, żeby auta miały wyjazd.
 - `obrot` sprzętu to 0, 1, 2 albo 3, czyli wielokrotność 90°.
 
-## Maszyny (robi `codex`, używają `claude` i `cursor`)
+## Maszyny (robi `cursor`, używa też `claude`)
 
 ```lua
 local Maszyny = require(ReplicatedStorage.Maszyny)

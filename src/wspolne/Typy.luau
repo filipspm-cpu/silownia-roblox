@@ -8,7 +8,7 @@ export type Uzycie = {
 	poza: string, -- nazwa animacji, np. "lawka"
 }
 
--- Wpis w katalogu (grupa codex)
+-- Wpis w katalogu (grupa cursor)
 export type Pozycja = {
 	id: string,
 	nazwa: string,
