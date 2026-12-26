@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-4. Statystyki mają być bardziej pośrodku boków, a nie przy górze. Ładny rozstaw, mniej więcej jak na szkicu właściciela.
+(nic)
 
 ## Prośby do innych
 
@@ -19,3 +19,4 @@ Ten plik zmienia tylko grupa `cursor`.
 1. Pasek na górze: pieniądze, dzień i godzina, ocena, karnety. Sprawdzone w Roblox Studio na komputerze i na iPhonie (poziomo i pionowo).
 2. Pasek wygląda jak HUD z gry: kolorowe plakietki, ikony, cień i złota ramka. Sprawdzone w Studio na komputerze i na iPhonie.
 3. Statystyki są rozłożone po bokach: pieniądze, dzień i godzina po lewej, ocena i karnety po prawej. Bez jednego paska u góry. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
+4. Statystyki są bardziej pośrodku boków, a nie przy górze. Po lewej pieniądze osobno, niżej dzień i godzina. Po prawej ocena i karnety. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).

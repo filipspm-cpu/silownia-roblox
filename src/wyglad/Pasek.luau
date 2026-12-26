@@ -241,15 +241,15 @@ local function kolumna(rodzic: Instance, nazwa: string, prawa: boolean): Frame
 	ramka.Name = nazwa
 	ramka.BackgroundTransparency = 1
 	ramka.AutomaticSize = Enum.AutomaticSize.XY
-	ramka.AnchorPoint = if prawa then Vector2.new(1, 0) else Vector2.new(0, 0)
-	ramka.Position = if prawa then UDim2.new(1, -16, 0, 16) else UDim2.new(0, 16, 0, 16)
+	ramka.AnchorPoint = if prawa then Vector2.new(1, 0.5) else Vector2.new(0, 0.5)
+	ramka.Position = if prawa then UDim2.new(1, -20, 0.5, 0) else UDim2.new(0, 20, 0.5, 0)
 	ramka.Parent = rodzic
 
 	local uklad = Instance.new("UIListLayout")
 	uklad.FillDirection = Enum.FillDirection.Vertical
 	uklad.HorizontalAlignment = if prawa then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left
 	uklad.SortOrder = Enum.SortOrder.LayoutOrder
-	uklad.Padding = UDim.new(0, 10)
+	uklad.Padding = UDim.new(0, 12)
 	uklad.Parent = ramka
 
 	return ramka
@@ -281,8 +281,14 @@ function Pasek.utworz(ekran: ScreenGui)
 	polysk(ladowanie, Color3.fromRGB(88, 92, 255))
 
 	local pieniadze = kafel(lewa, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Pieniądze")
-	local dzien = kafel(lewa, "Dzien", 2, Color3.fromRGB(64, 148, 255), "dzien", "Dzień")
-	local czas = kafel(lewa, "Godzina", 3, Color3.fromRGB(146, 92, 255), "zegar", "Godzina")
+	local przerwa = Instance.new("Frame")
+	przerwa.Name = "Przerwa"
+	przerwa.BackgroundTransparency = 1
+	przerwa.Size = UDim2.fromOffset(1, 22)
+	przerwa.LayoutOrder = 2
+	przerwa.Parent = lewa
+	local dzien = kafel(lewa, "Dzien", 3, Color3.fromRGB(64, 148, 255), "dzien", "Dzień")
+	local czas = kafel(lewa, "Godzina", 4, Color3.fromRGB(146, 92, 255), "zegar", "Godzina")
 	local ocenaWartosc = kafel(prawa, "Ocena", 1, Color3.fromRGB(255, 186, 46), "gwiazda", "Ocena")
 	local karnety = kafel(prawa, "Karnety", 2, Color3.fromRGB(255, 92, 122), "karnet", "Karnety")
 
