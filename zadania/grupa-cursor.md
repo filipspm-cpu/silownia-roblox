@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-1. Pasek na górze: pieniądze, dzień i godzina, ocena, karnety. Ekran tylko pokazuje stan z serwera, niczego nie liczy.
+(nic)
 
 ## Prośby do innych
 
@@ -12,4 +12,4 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Gotowe
 
-(nic)
+1. Pasek na górze: pieniądze, dzień i godzina, ocena, karnety. Sprawdzone w Roblox Studio na komputerze i na iPhonie (poziomo i pionowo).
