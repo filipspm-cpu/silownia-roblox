@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+10. Zegar ma być szary i prostszy. Wskazówki mają pokazywać właściwą godzinę.
 
 ## Prośby do innych
 
