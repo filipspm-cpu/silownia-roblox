@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+6. Dodać model NPC właściciela z konta Bartss23 i postawić go w grze.
 
 ## Prośby do innych
 
