@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-12. Na telefonie Cash, Rating, Memberships i zegar mają wyglądać tak samo ładnie jak na komputerze.
+(nic)
 
 ## Prośby do innych
 
@@ -27,3 +27,4 @@ Ten plik zmienia tylko grupa `cursor`.
 9. Cash, Rating i Memberships są wyżej. Zegar ma cyfry 1–12, wskazówki na właściwej godzinie oraz godzinę i dzień pod tarczą. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 10. Zegar jest szary i prostszy. Wskazówki pokazują właściwą godzinę, na przykład o 8:00 krótka na 8, a długa na 12. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 11. Cash, Rating, Memberships i zegar są wyżej, bliżej górnej krawędzi. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
+12. Na telefonie Cash, Rating i Memberships stoją w jednym rzędzie jak na komputerze, a zegar jest w prawym górnym rogu. Na wąskim ekranie zegar jest pod plakietkami, na środku. Sprawdzone w Studio na komputerze, na iPhonie 17 Pro i na iPhonie 7 (poziomo i pionowo).

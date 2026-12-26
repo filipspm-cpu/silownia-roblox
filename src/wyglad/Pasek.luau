@@ -474,6 +474,11 @@ function Pasek.utworz(ekran: ScreenGui)
 	local karnety = kafel(srodek, "Karnety", 3, Color3.fromRGB(255, 92, 122), "karnet", "Memberships")
 	local zegar = zrobZegar(ramka)
 
+	local skalaSrodka = Instance.new("UIScale")
+	skalaSrodka.Name = "Skala"
+	skalaSrodka.Scale = 1
+	skalaSrodka.Parent = srodek
+
 	srodek.Pieniadze.Visible = false
 	srodek.Ocena.Visible = false
 	srodek.Karnety.Visible = false
@@ -497,36 +502,70 @@ function Pasek.utworz(ekran: ScreenGui)
 		return 8 - inset.Y
 	end
 
+	local dopasowuje = false
+	local function naturalnyRozmiar(): (number, number)
+		local skala = math.max(skalaSrodka.Scale, 0.01)
+		local szer = srodek.AbsoluteSize.X / skala
+		local wys = srodek.AbsoluteSize.Y / skala
+		if szer < 20 then
+			szer = 458
+		end
+		if wys < 10 then
+			wys = 60
+		end
+		return szer, wys
+	end
+
 	local function dopasuj()
+		if dopasowuje then
+			return
+		end
+		dopasowuje = true
+
 		local kamera = workspace.CurrentCamera
 		local szerokosc = if kamera then kamera.ViewportSize.X else 1280
 		local gora = wysokoscGory()
-		if szerokosc < 640 then
-			uklad.FillDirection = Enum.FillDirection.Vertical
-			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Left
-			srodek.AnchorPoint = Vector2.new(0, 0)
-			srodek.Position = UDim2.new(0, 10, 0, gora)
-			ustawZegarRozmiar(92)
-			zegar.Position = UDim2.new(1, -10, 0, gora)
-		elseif szerokosc < 980 then
-			uklad.FillDirection = Enum.FillDirection.Horizontal
-			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
-			srodek.AnchorPoint = Vector2.new(0.5, 0)
-			srodek.Position = UDim2.new(0.5, -48, 0, gora)
-			ustawZegarRozmiar(104)
-			zegar.Position = UDim2.new(1, -12, 0, gora)
+		local szeroki = szerokosc >= 980
+		local margines = if szeroki then 14 else 12
+		local rozmiarZegara = if szeroki then 140 elseif szerokosc < 520 then 96 else 104
+
+		uklad.FillDirection = Enum.FillDirection.Horizontal
+		uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		srodek.AnchorPoint = Vector2.new(0.5, 0)
+		ustawZegarRozmiar(rozmiarZegara)
+
+		local naturalnaSzer, naturalnaWys = naturalnyRozmiar()
+		local zegarSzer = rozmiarZegara + 10
+		local lewaZegara = szerokosc - margines - zegarSzer
+		local maxPolowa = lewaZegara - 20 - szerokosc / 2
+		local skalaObok = if maxPolowa > 0 then (maxPolowa * 2) / naturalnaSzer else 0
+		local skalaSzerokosc = (szerokosc - margines * 2) / naturalnaSzer
+		local skala = math.clamp(math.min(1, skalaSzerokosc), 0.55, 1)
+		local zegarPodSpodem = false
+
+		if szeroki or skalaObok >= 0.78 then
+			skala = math.min(skala, math.max(skalaObok, 0.55), 1)
 		else
-			uklad.FillDirection = Enum.FillDirection.Horizontal
-			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
-			srodek.AnchorPoint = Vector2.new(0.5, 0)
-			srodek.Position = UDim2.new(0.5, 0, 0, gora)
-			ustawZegarRozmiar(140)
-			zegar.Position = UDim2.new(1, -14, 0, gora)
+			skala = math.clamp(math.min(1, skalaSzerokosc), 0.72, 1)
+			zegarPodSpodem = true
+		end
+
+		skalaSrodka.Scale = skala
+		srodek.Position = UDim2.new(0.5, 0, 0, gora)
+		if zegarPodSpodem then
+			zegar.AnchorPoint = Vector2.new(0.5, 0)
+			zegar.Position = UDim2.new(0.5, 0, 0, gora + naturalnaWys * skala + 16)
+		else
+			zegar.AnchorPoint = Vector2.new(1, 0)
+			zegar.Position = UDim2.new(1, -margines, 0, gora)
 		end
 		ladowanie.Position = UDim2.new(0.5, 0, 0, gora)
+
+		dopasowuje = false
 	end
 
 	dopasuj()
+	srodek:GetPropertyChangedSignal("AbsoluteSize"):Connect(dopasuj)
 	local kamera = workspace.CurrentCamera
 	if kamera then
 		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
