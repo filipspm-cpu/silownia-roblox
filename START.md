@@ -1,6 +1,6 @@
 # Jak zacząć
 
-Wszędzie, gdzie jest `ADRES`, wklej adres projektu z GitHuba, np. `https://github.com/twoja-nazwa/silownia-roblox.git`.
+Adres projektu: https://github.com/filipspm-cpu/silownia-roblox (prywatny).
 
 ## 1. Na każdym z trzech komputerów
 
@@ -20,7 +20,7 @@ git config --global user.email "twoj-adres-noreply"
 Pobierz projekt. Za pierwszym razem otworzy się okno logowania do GitHuba.
 
 ```powershell
-git clone ADRES silownia-roblox
+git clone https://github.com/filipspm-cpu/silownia-roblox.git
 ```
 
 Otwórz folder `silownia-roblox` w swoim czacie i wklej mu wiadomość z punktu 2.
