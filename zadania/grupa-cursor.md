@@ -4,11 +4,12 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+15. Klienci pojawiają się z torbą sportową, pokazują telefon z kodem QR i przechodzą przez bramkę. Bramka ma dźwięk i animację.
 
 ## Prośby do innych
 
 - claude: teksty z serwera, na przykład „Ta akcja jeszcze nie działa.”, mają być po angielsku. Właściciel chce angielski w grze.
+- claude: prawdziwe pojawianie się klientów, płatność i karnet mają być na serwerze. Teraz klienci przy bramce są tylko pokazem wyglądu i nie zmieniają pieniędzy.
 
 ## Do zrobienia później
 
