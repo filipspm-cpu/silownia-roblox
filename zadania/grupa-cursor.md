@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+12. Na telefonie Cash, Rating, Memberships i zegar mają wyglądać tak samo ładnie jak na komputerze.
 
 ## Prośby do innych
 
