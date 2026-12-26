@@ -4,6 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
+16. Bramka otwiera się sama, gdy gracz przez nią przechodzi. Dźwięk jest krótszy i łagodniejszy.
 15. Klienci pojawiają się z torbą sportową, pokazują telefon z kodem QR i przechodzą przez bramkę. Bramka ma dźwięk i animację.
 
 ## Prośby do innych
