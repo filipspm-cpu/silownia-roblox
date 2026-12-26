@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+9. Przysunąć Cash, Rating i Memberships wyżej. Zegar ma pokazywać godzinę poprawnie i wyglądać ładniej.
 
 ## Prośby do innych
 
