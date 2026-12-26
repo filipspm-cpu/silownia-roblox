@@ -497,9 +497,20 @@ function Pasek.utworz(ekran: ScreenGui)
 		tabliczka.Dzien.Position = UDim2.new(0.5, 0, 0, if rozmiar < 110 then 20 else 24)
 	end
 
-	local function wysokoscGory(): number
+	local function wysokoscGory(podPaskiem: boolean): number
+		if podPaskiem then
+			return 8
+		end
 		local inset = GuiService:GetGuiInset()
 		return 8 - inset.Y
+	end
+
+	local function lewaMenu(): number
+		local top = GuiService.TopbarInset
+		if top.Width <= 0 then
+			return 0
+		end
+		return top.Min.X + 14
 	end
 
 	local dopasowuje = false
@@ -524,34 +535,69 @@ function Pasek.utworz(ekran: ScreenGui)
 
 		local kamera = workspace.CurrentCamera
 		local szerokosc = if kamera then kamera.ViewportSize.X else 1280
-		local gora = wysokoscGory()
 		local szeroki = szerokosc >= 980
 		local margines = if szeroki then 14 else 12
 		local rozmiarZegara = if szeroki then 140 elseif szerokosc < 520 then 96 else 104
 
 		uklad.FillDirection = Enum.FillDirection.Horizontal
 		uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		srodek.AnchorPoint = Vector2.new(0.5, 0)
 		ustawZegarRozmiar(rozmiarZegara)
 
 		local naturalnaSzer, naturalnaWys = naturalnyRozmiar()
 		local zegarSzer = rozmiarZegara + 10
 		local lewaZegara = szerokosc - margines - zegarSzer
-		local maxPolowa = lewaZegara - 20 - szerokosc / 2
-		local skalaObok = if maxPolowa > 0 then (maxPolowa * 2) / naturalnaSzer else 0
-		local skalaSzerokosc = (szerokosc - margines * 2) / naturalnaSzer
-		local skala = math.clamp(math.min(1, skalaSzerokosc), 0.55, 1)
+		local skala = 1
 		local zegarPodSpodem = false
+		local podPaskiem = false
+		local lewaMin = margines
+		local prawaMax = szerokosc - margines
+		local przesunWPrawo = false
 
-		if szeroki or skalaObok >= 0.78 then
-			skala = math.min(skala, math.max(skalaObok, 0.55), 1)
-		else
-			skala = math.clamp(math.min(1, skalaSzerokosc), 0.72, 1)
+		if szeroki then
+			skala = 1
+		elseif szerokosc < 520 then
+			podPaskiem = true
 			zegarPodSpodem = true
+			skala = math.clamp((szerokosc - margines * 2) / naturalnaSzer, 0.72, 1)
+		else
+			local wolnaLewa = math.max(margines, lewaMenu())
+			local wolnaPrawa = lewaZegara - 20
+			local skalaMiedzy = (wolnaPrawa - wolnaLewa) / naturalnaSzer
+			if skalaMiedzy >= 0.78 then
+				skala = math.min(1, skalaMiedzy)
+				lewaMin = wolnaLewa
+				prawaMax = wolnaPrawa
+				przesunWPrawo = true
+			else
+				podPaskiem = true
+				local maxPolowa = lewaZegara - 20 - szerokosc / 2
+				local skalaObok = if maxPolowa > 0 then (maxPolowa * 2) / naturalnaSzer else 0
+				if skalaObok >= 0.78 then
+					skala = math.min(1, skalaObok)
+				else
+					zegarPodSpodem = true
+					skala = math.clamp((szerokosc - margines * 2) / naturalnaSzer, 0.72, 1)
+				end
+			end
 		end
 
+		local gora = wysokoscGory(podPaskiem)
 		skalaSrodka.Scale = skala
-		srodek.Position = UDim2.new(0.5, 0, 0, gora)
+		if przesunWPrawo then
+			local szerPaska = naturalnaSzer * skala
+			local lewa = szerokosc / 2 - szerPaska / 2
+			if lewa < lewaMin then
+				lewa = lewaMin
+			end
+			if lewa + szerPaska > prawaMax then
+				lewa = prawaMax - szerPaska
+			end
+			srodek.AnchorPoint = Vector2.new(0, 0)
+			srodek.Position = UDim2.fromOffset(lewa, gora)
+		else
+			srodek.AnchorPoint = Vector2.new(0.5, 0)
+			srodek.Position = UDim2.new(0.5, 0, 0, gora)
+		end
 		if zegarPodSpodem then
 			zegar.AnchorPoint = Vector2.new(0.5, 0)
 			zegar.Position = UDim2.new(0.5, 0, 0, gora + naturalnaWys * skala + 16)
@@ -566,6 +612,7 @@ function Pasek.utworz(ekran: ScreenGui)
 
 	dopasuj()
 	srodek:GetPropertyChangedSignal("AbsoluteSize"):Connect(dopasuj)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dopasuj)
 	local kamera = workspace.CurrentCamera
 	if kamera then
 		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
