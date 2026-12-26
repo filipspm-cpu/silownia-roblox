@@ -5,26 +5,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Wspolne = ReplicatedStorage:WaitForChild("Wspolne")
 local Siec = require(Wspolne:WaitForChild("Siec"))
 local Typy = require(Wspolne:WaitForChild("Typy"))
+local Pasek = require(script:WaitForChild("Pasek"))
 
 local ekran = Instance.new("ScreenGui")
 ekran.Name = "Silownia"
 ekran.ResetOnSpawn = false
+ekran.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ekran.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 ekran.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-local pasek = Instance.new("TextLabel")
-pasek.AnchorPoint = Vector2.new(0.5, 0)
-pasek.Position = UDim2.new(0.5, 0, 0, 12)
-pasek.Size = UDim2.fromOffset(360, 40)
-pasek.BackgroundColor3 = Color3.fromRGB(24, 25, 28)
-pasek.TextColor3 = Color3.fromRGB(240, 240, 236)
-pasek.TextSize = 18
-pasek.Text = "Wczytuję siłownię…"
-pasek.Parent = ekran
+local pasek = Pasek.utworz(ekran)
 
 Siec.Zdarzenie.OnClientEvent:Connect(function(nazwa: string, dane: any)
 	if nazwa == "stan" then
 		local stan: Typy.Stan = dane
-		pasek.Text = string.format("Dzień %d   |   %d zł   |   ocena %.1f", stan.dzien, stan.pieniadze, stan.ocena)
+		pasek.pokaz(stan)
 	end
 end)
 
