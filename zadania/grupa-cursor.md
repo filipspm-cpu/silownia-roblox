@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+4. Statystyki mają być bardziej pośrodku boków, a nie przy górze. Ładny rozstaw, mniej więcej jak na szkicu właściciela.
 
 ## Prośby do innych
 
