@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+2. Pasek na górze ma wyglądać jak HUD z normalnej gry na Robloxie: kolorowe plakietki, cień, ikonki, czytelne liczby. Dalej tylko pokazuje stan z serwera.
 
 ## Prośby do innych
 
