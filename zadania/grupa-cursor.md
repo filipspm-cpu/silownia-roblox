@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-8. Na środku u góry: Cash, Rating, Memberships. W prawym górnym rogu okrągły zegar z godziną i dniem.
+(nic)
 
 ## Prośby do innych
 
@@ -23,3 +23,4 @@ Ten plik zmienia tylko grupa `cursor`.
 5. Cash, Day i Time stoją razem, bez dużej przerwy. Napisy na ekranie i w katalogu są po angielsku. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo). Katalog sprawdzony w pliku, bo sklep jeszcze nie jest na ekranie.
 6. NPC właściciela z wyglądem konta Bartss23 stoi przy spawnie. Sprawdzone w Studio po Play: ta sama fryzura, okulary i ubranie co u gracza.
 7. NPC Bartss23 widać w Studio bez Play. Ma idle z konta właściciela. Sprawdzone w edycji i po Play.
+8. Na środku u góry: Cash, Rating, Memberships. W prawym górnym rogu okrągły zegar z godziną i dniem. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).

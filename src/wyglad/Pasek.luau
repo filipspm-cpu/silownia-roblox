@@ -1,4 +1,4 @@
--- Statystyki po bokach ekranu. Pokazuje stan z serwera i niczego nie liczy.
+-- Statystyki na środku i zegar w rogu. Pokazuje stan z serwera i niczego nie liczy.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Typy = require(ReplicatedStorage:WaitForChild("Wspolne"):WaitForChild("Typy"))
@@ -235,23 +235,158 @@ local function kafel(rodzic: Instance, nazwa: string, kolejnosc: number, kolor: 
 	return wartosc
 end
 
-local function kolumna(rodzic: Instance, nazwa: string, prawa: boolean): Frame
-	local ramka = Instance.new("Frame")
-	ramka.Name = nazwa
-	ramka.BackgroundTransparency = 1
-	ramka.AutomaticSize = Enum.AutomaticSize.XY
-	ramka.AnchorPoint = if prawa then Vector2.new(1, 0.5) else Vector2.new(0, 0.5)
-	ramka.Position = if prawa then UDim2.new(1, -20, 0.5, 0) else UDim2.new(0, 20, 0.5, 0)
-	ramka.Parent = rodzic
+local function wskazowka(rodzic: Instance, nazwa: string, dlugosc: number, grubosc: number, kolor: Color3): Frame
+	local reka = Instance.new("Frame")
+	reka.Name = nazwa
+	reka.BackgroundColor3 = kolor
+	reka.BorderSizePixel = 0
+	reka.AnchorPoint = Vector2.new(0.5, 1)
+	reka.Position = UDim2.fromScale(0.5, 0.5)
+	reka.Size = UDim2.fromOffset(grubosc, dlugosc)
+	reka.Parent = rodzic
+	rog(reka, 1)
+	return reka
+end
 
-	local uklad = Instance.new("UIListLayout")
-	uklad.FillDirection = Enum.FillDirection.Vertical
-	uklad.HorizontalAlignment = if prawa then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left
-	uklad.SortOrder = Enum.SortOrder.LayoutOrder
-	uklad.Padding = UDim.new(0, 10)
-	uklad.Parent = ramka
+local function ustawZegar(zegar: Frame, minuta: number, dzien: number)
+	local doba = math.max(0, math.floor(minuta))
+	local minuty = doba % 60
+	local godziny = math.floor(doba / 60) % 12
+	local mala = zegar:FindFirstChild("Mala")
+	local duza = zegar:FindFirstChild("Duza")
+	if mala and mala:IsA("GuiObject") then
+		mala.Rotation = (godziny + minuty / 60) * 30
+	end
+	if duza and duza:IsA("GuiObject") then
+		duza.Rotation = minuty * 6
+	end
+	local czas = zegar.Parent and zegar.Parent:FindFirstChild("Czas")
+	if czas and czas:IsA("TextLabel") then
+		czas.Text = godzina(minuta)
+	end
+	local dzienEtykieta = zegar.Parent and zegar.Parent:FindFirstChild("Dzien")
+	if dzienEtykieta and dzienEtykieta:IsA("TextLabel") then
+		dzienEtykieta.Text = "Day " .. tostring(dzien)
+	end
+end
 
-	return ramka
+local function ukladTarczy(tarcza: Frame, rozmiar: number)
+	tarcza.Size = UDim2.fromOffset(rozmiar, rozmiar)
+	local promien = rozmiar * 0.39
+	for i = 0, 11 do
+		local znaczek = tarcza:FindFirstChild("Znaczek" .. i)
+		if znaczek and znaczek:IsA("Frame") then
+			local kat = math.rad(i * 30)
+			local grubosc = if i % 3 == 0 then math.max(3, math.floor(rozmiar * 0.034)) else math.max(2, math.floor(rozmiar * 0.026))
+			local dlugosc = if i % 3 == 0 then math.max(8, math.floor(rozmiar * 0.09)) else math.max(6, math.floor(rozmiar * 0.06))
+			znaczek.Size = UDim2.fromOffset(grubosc, dlugosc)
+			znaczek.Position = UDim2.new(0.5, math.sin(kat) * promien, 0.5, -math.cos(kat) * promien)
+		end
+	end
+	for _, para in { { "12", 0 }, { "3", 90 }, { "6", 180 }, { "9", 270 } } do
+		local numer = tarcza:FindFirstChild("Numer" .. para[1])
+		if numer and numer:IsA("TextLabel") then
+			local kat = math.rad(para[2])
+			local odsun = rozmiar * 0.28
+			numer.TextSize = math.max(11, math.floor(rozmiar * 0.13))
+			numer.Size = UDim2.fromOffset(math.floor(rozmiar * 0.28), math.floor(rozmiar * 0.22))
+			numer.Position = UDim2.new(0.5, math.sin(kat) * odsun, 0.5, -math.cos(kat) * odsun)
+		end
+	end
+	local mala = tarcza:FindFirstChild("Mala")
+	if mala and mala:IsA("Frame") then
+		mala.Size = UDim2.fromOffset(math.max(4, math.floor(rozmiar * 0.042)), math.floor(rozmiar * 0.24))
+	end
+	local duza = tarcza:FindFirstChild("Duza")
+	if duza and duza:IsA("Frame") then
+		duza.Size = UDim2.fromOffset(math.max(3, math.floor(rozmiar * 0.028)), math.floor(rozmiar * 0.34))
+	end
+	local srodek = tarcza:FindFirstChild("Srodek")
+	if srodek and srodek:IsA("Frame") then
+		local pin = math.max(8, math.floor(rozmiar * 0.085))
+		srodek.Size = UDim2.fromOffset(pin, pin)
+		srodek.Position = UDim2.fromOffset(math.floor((rozmiar - pin) / 2), math.floor((rozmiar - pin) / 2))
+	end
+end
+
+local function zrobZegar(rodzic: Instance): Frame
+	local pudelko = Instance.new("Frame")
+	pudelko.Name = "Zegar"
+	pudelko.BackgroundTransparency = 1
+	pudelko.AnchorPoint = Vector2.new(1, 0)
+	pudelko.Position = UDim2.new(1, -18, 0, 14)
+	pudelko.Size = UDim2.fromOffset(128, 168)
+	pudelko.Parent = rodzic
+
+	local tarcza = Instance.new("Frame")
+	tarcza.Name = "Tarcza"
+	tarcza.BackgroundColor3 = Color3.fromRGB(255, 244, 214)
+	tarcza.BorderSizePixel = 0
+	tarcza.AnchorPoint = Vector2.new(0.5, 0)
+	tarcza.Position = UDim2.new(0.5, 0, 0, 0)
+	tarcza.Size = UDim2.fromOffset(118, 118)
+	tarcza.Parent = pudelko
+	rog(tarcza, 1)
+	obrys(tarcza, 4, Color3.fromRGB(255, 196, 72))
+	cien(tarcza, CIEMNY, 5)
+	polysk(tarcza, Color3.fromRGB(255, 236, 196))
+
+	for i = 0, 11 do
+		local znaczek = Instance.new("Frame")
+		znaczek.Name = "Znaczek" .. i
+		znaczek.BackgroundColor3 = if i % 3 == 0 then Color3.fromRGB(88, 52, 18) else Color3.fromRGB(168, 124, 64)
+		znaczek.BorderSizePixel = 0
+		znaczek.AnchorPoint = Vector2.new(0.5, 0.5)
+		znaczek.Rotation = i * 30
+		znaczek.Parent = tarcza
+		rog(znaczek, 1)
+	end
+
+	for _, liczba in { "12", "3", "6", "9" } do
+		local numer = Instance.new("TextLabel")
+		numer.Name = "Numer" .. liczba
+		numer.BackgroundTransparency = 1
+		numer.AnchorPoint = Vector2.new(0.5, 0.5)
+		numer.Font = Enum.Font.FredokaOne
+		numer.TextColor3 = Color3.fromRGB(88, 52, 18)
+		numer.Text = liczba
+		numer.Parent = tarcza
+	end
+
+	wskazowka(tarcza, "Mala", 28, 5, Color3.fromRGB(72, 42, 16))
+	wskazowka(tarcza, "Duza", 40, 3, Color3.fromRGB(196, 92, 28))
+	local srodek = kolo(tarcza, 10, Color3.fromRGB(255, 196, 72), 54, 54)
+	srodek.Name = "Srodek"
+	obrys(srodek, 2, CIEMNY)
+	ukladTarczy(tarcza, 118)
+
+	local czas = Instance.new("TextLabel")
+	czas.Name = "Czas"
+	czas.BackgroundTransparency = 1
+	czas.AnchorPoint = Vector2.new(0.5, 0)
+	czas.Position = UDim2.new(0.5, 0, 0, 120)
+	czas.Size = UDim2.fromOffset(120, 26)
+	czas.Font = Enum.Font.FredokaOne
+	czas.TextSize = 24
+	czas.TextColor3 = BIALY
+	czas.Text = "—"
+	czas.Parent = pudelko
+	obrys(czas, 2.2, CIEMNY)
+
+	local dzien = Instance.new("TextLabel")
+	dzien.Name = "Dzien"
+	dzien.BackgroundTransparency = 1
+	dzien.AnchorPoint = Vector2.new(0.5, 0)
+	dzien.Position = UDim2.new(0.5, 0, 0, 144)
+	dzien.Size = UDim2.fromOffset(120, 20)
+	dzien.Font = Enum.Font.GothamBold
+	dzien.TextSize = 16
+	dzien.TextColor3 = BIALY
+	dzien.Text = "Day —"
+	dzien.Parent = pudelko
+	obrys(dzien, 1.6, CIEMNY)
+
+	return pudelko
 end
 
 function Pasek.utworz(ekran: ScreenGui)
@@ -261,8 +396,21 @@ function Pasek.utworz(ekran: ScreenGui)
 	ramka.Size = UDim2.fromScale(1, 1)
 	ramka.Parent = ekran
 
-	local lewa = kolumna(ramka, "Lewa", false)
-	local prawa = kolumna(ramka, "Prawa", true)
+	local srodek = Instance.new("Frame")
+	srodek.Name = "Srodek"
+	srodek.BackgroundTransparency = 1
+	srodek.AutomaticSize = Enum.AutomaticSize.XY
+	srodek.AnchorPoint = Vector2.new(0.5, 0)
+	srodek.Position = UDim2.new(0.5, 0, 0, 14)
+	srodek.Parent = ramka
+
+	local uklad = Instance.new("UIListLayout")
+	uklad.FillDirection = Enum.FillDirection.Horizontal
+	uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	uklad.VerticalAlignment = Enum.VerticalAlignment.Center
+	uklad.SortOrder = Enum.SortOrder.LayoutOrder
+	uklad.Padding = UDim.new(0, 10)
+	uklad.Parent = srodek
 
 	local ladowanie = Instance.new("TextLabel")
 	ladowanie.Name = "Ladowanie"
@@ -279,35 +427,70 @@ function Pasek.utworz(ekran: ScreenGui)
 	obrys(ladowanie, 3, CIEMNY)
 	polysk(ladowanie, Color3.fromRGB(88, 92, 255))
 
-	local pieniadze = kafel(lewa, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Cash")
-	local dzien = kafel(lewa, "Dzien", 2, Color3.fromRGB(64, 148, 255), "dzien", "Day")
-	local czas = kafel(lewa, "Godzina", 3, Color3.fromRGB(146, 92, 255), "zegar", "Time")
-	local ocenaWartosc = kafel(prawa, "Ocena", 1, Color3.fromRGB(255, 186, 46), "gwiazda", "Rating")
-	local karnety = kafel(prawa, "Karnety", 2, Color3.fromRGB(255, 92, 122), "karnet", "Memberships")
+	local pieniadze = kafel(srodek, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Cash")
+	local ocenaWartosc = kafel(srodek, "Ocena", 2, Color3.fromRGB(255, 186, 46), "gwiazda", "Rating")
+	local karnety = kafel(srodek, "Karnety", 3, Color3.fromRGB(255, 92, 122), "karnet", "Memberships")
+	local zegar = zrobZegar(ramka)
 
-	lewa.Pieniadze.Visible = false
-	lewa.Dzien.Visible = false
-	lewa.Godzina.Visible = false
-	prawa.Ocena.Visible = false
-	prawa.Karnety.Visible = false
+	srodek.Pieniadze.Visible = false
+	srodek.Ocena.Visible = false
+	srodek.Karnety.Visible = false
+	zegar.Visible = false
+
+	local function ustawZegarRozmiar(rozmiar: number)
+		ukladTarczy(zegar.Tarcza, rozmiar)
+		zegar.Size = UDim2.fromOffset(rozmiar + 10, rozmiar + 50)
+		zegar.Czas.Position = UDim2.new(0.5, 0, 0, rozmiar + 2)
+		zegar.Czas.Size = UDim2.fromOffset(rozmiar + 10, 26)
+		zegar.Czas.TextSize = if rozmiar < 110 then 20 else 24
+		zegar.Dzien.Position = UDim2.new(0.5, 0, 0, rozmiar + 26)
+		zegar.Dzien.Size = UDim2.fromOffset(rozmiar + 10, 20)
+	end
+
+	local function dopasuj()
+		local kamera = workspace.CurrentCamera
+		local szerokosc = if kamera then kamera.ViewportSize.X else 1280
+		if szerokosc < 640 then
+			uklad.FillDirection = Enum.FillDirection.Vertical
+			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Left
+			srodek.AnchorPoint = Vector2.new(0, 0)
+			srodek.Position = UDim2.new(0, 12, 0, 10)
+			ustawZegarRozmiar(92)
+			zegar.Position = UDim2.new(1, -12, 0, 10)
+		elseif szerokosc < 980 then
+			uklad.FillDirection = Enum.FillDirection.Horizontal
+			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			srodek.AnchorPoint = Vector2.new(0.5, 0)
+			srodek.Position = UDim2.new(0.5, -48, 0, 10)
+			ustawZegarRozmiar(100)
+			zegar.Position = UDim2.new(1, -14, 0, 12)
+		else
+			uklad.FillDirection = Enum.FillDirection.Horizontal
+			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			srodek.AnchorPoint = Vector2.new(0.5, 0)
+			srodek.Position = UDim2.new(0.5, 0, 0, 14)
+			ustawZegarRozmiar(140)
+			zegar.Position = UDim2.new(1, -18, 0, 14)
+		end
+	end
+
+	dopasuj()
+	local kamera = workspace.CurrentCamera
+	if kamera then
+		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
+	end
 
 	return {
 		pokaz = function(stan: Typy.Stan)
 			ladowanie.Visible = false
-			lewa.Pieniadze.Visible = true
-			lewa.Dzien.Visible = true
-			lewa.Godzina.Visible = true
-			prawa.Ocena.Visible = true
-			prawa.Karnety.Visible = true
+			srodek.Pieniadze.Visible = true
+			srodek.Ocena.Visible = true
+			srodek.Karnety.Visible = true
+			zegar.Visible = true
 			pieniadze.Text = kasa(stan.pieniadze)
-			dzien.Text = tostring(stan.dzien)
-			local numer = lewa.Dzien.Ikona:FindFirstChild("Numer", true)
-			if numer and numer:IsA("TextLabel") then
-				numer.Text = tostring(stan.dzien)
-			end
-			czas.Text = godzina(stan.minuta)
 			ocenaWartosc.Text = ocena(stan.ocena)
 			karnety.Text = tostring(stan.karnety)
+			ustawZegar(zegar.Tarcza, stan.minuta, stan.dzien)
 		end,
 	}
 end
