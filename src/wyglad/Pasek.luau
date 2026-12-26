@@ -1,4 +1,5 @@
 -- Statystyki na środku i zegar w rogu. Pokazuje stan z serwera i niczego nie liczy.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Typy = require(ReplicatedStorage:WaitForChild("Wspolne"):WaitForChild("Typy"))
@@ -442,7 +443,7 @@ function Pasek.utworz(ekran: ScreenGui)
 	srodek.BackgroundTransparency = 1
 	srodek.AutomaticSize = Enum.AutomaticSize.XY
 	srodek.AnchorPoint = Vector2.new(0.5, 0)
-	srodek.Position = UDim2.new(0.5, 0, 0, 2)
+	srodek.Position = UDim2.new(0.5, 0, 0, 8)
 	srodek.Parent = ramka
 
 	local uklad = Instance.new("UIListLayout")
@@ -458,7 +459,7 @@ function Pasek.utworz(ekran: ScreenGui)
 	ladowanie.BackgroundColor3 = Color3.fromRGB(88, 92, 255)
 	ladowanie.AutomaticSize = Enum.AutomaticSize.XY
 	ladowanie.AnchorPoint = Vector2.new(0.5, 0)
-	ladowanie.Position = UDim2.new(0.5, 0, 0, 6)
+	ladowanie.Position = UDim2.new(0.5, 0, 0, 8)
 	ladowanie.Font = Enum.Font.FredokaOne
 	ladowanie.TextSize = 22
 	ladowanie.TextColor3 = BIALY
@@ -491,31 +492,38 @@ function Pasek.utworz(ekran: ScreenGui)
 		tabliczka.Dzien.Position = UDim2.new(0.5, 0, 0, if rozmiar < 110 then 20 else 24)
 	end
 
+	local function wysokoscGory(): number
+		local inset = GuiService:GetGuiInset()
+		return 8 - inset.Y
+	end
+
 	local function dopasuj()
 		local kamera = workspace.CurrentCamera
 		local szerokosc = if kamera then kamera.ViewportSize.X else 1280
+		local gora = wysokoscGory()
 		if szerokosc < 640 then
 			uklad.FillDirection = Enum.FillDirection.Vertical
 			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Left
 			srodek.AnchorPoint = Vector2.new(0, 0)
-			srodek.Position = UDim2.new(0, 10, 0, 2)
+			srodek.Position = UDim2.new(0, 10, 0, gora)
 			ustawZegarRozmiar(92)
-			zegar.Position = UDim2.new(1, -10, 0, 2)
+			zegar.Position = UDim2.new(1, -10, 0, gora)
 		elseif szerokosc < 980 then
 			uklad.FillDirection = Enum.FillDirection.Horizontal
 			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
 			srodek.AnchorPoint = Vector2.new(0.5, 0)
-			srodek.Position = UDim2.new(0.5, -48, 0, 2)
+			srodek.Position = UDim2.new(0.5, -48, 0, gora)
 			ustawZegarRozmiar(104)
-			zegar.Position = UDim2.new(1, -12, 0, 2)
+			zegar.Position = UDim2.new(1, -12, 0, gora)
 		else
 			uklad.FillDirection = Enum.FillDirection.Horizontal
 			uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
 			srodek.AnchorPoint = Vector2.new(0.5, 0)
-			srodek.Position = UDim2.new(0.5, 0, 0, 2)
+			srodek.Position = UDim2.new(0.5, 0, 0, gora)
 			ustawZegarRozmiar(140)
-			zegar.Position = UDim2.new(1, -14, 0, 2)
+			zegar.Position = UDim2.new(1, -14, 0, gora)
 		end
+		ladowanie.Position = UDim2.new(0.5, 0, 0, gora)
 	end
 
 	dopasuj()
