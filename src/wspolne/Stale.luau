@@ -5,6 +5,7 @@ return table.freeze({
 	BLOK = 10, -- bok jednego bloku hali albo parkingu, w metrach
 	KOLUMNY = 5, -- bloki działki w poziomie
 	RZEDY = 3, -- bloki działki w głąb
+	ODSTEP_DZIALEK = 120, -- metry między działkami graczy
 	MIEJSC_NA_PARKINGU = 4, -- miejsca w jednym bloku parkingu
 	PIENIADZE_START = 45000,
 })

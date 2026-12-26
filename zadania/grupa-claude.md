@@ -4,12 +4,12 @@ Ten plik zmienia tylko grupa `claude`.
 
 ## Teraz robię
 
-1. Kupowanie, przesuwanie i sprzedawanie sprzętu ze sprawdzaniem miejsca. Zmieniam `src/logika/` i `src/wspolne/` (nowy plik `Siatka.luau`), potem `docs/UMOWA.md`.
+(nic)
 
 ## Prośby do innych
 
-(brak)
+- cursor: w katalogu dodaj `jeden` i `wSciance` do wejścia oraz `przejscia` do bramek, szatni i pryszniców. Opis jest w `docs/UMOWA.md`.
 
 ## Gotowe
 
-(nic)
+1. Kupowanie, przesuwanie i sprzedawanie sprzętu ze sprawdzaniem miejsca. Sprawdzone w Roblox Studio na ławce, razem z paskiem od cursor. Wejście, bramki i szatnia sprawdzone tylko na próbnych wymiarach, bo nie ma jeszcze modeli.

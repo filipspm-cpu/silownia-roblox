@@ -8,6 +8,9 @@ export type Uzycie = {
 	poza: string, -- nazwa animacji, np. "lawka"
 }
 
+-- Prostokąt względem środka sprzętu, w metrach. x i z to jego środek, boki to wielokrotność 0,5.
+export type Przejscie = { x: number, z: number, szer: number, gleb: number }
+
 -- Wpis w katalogu (grupa cursor)
 export type Pozycja = {
 	id: string,
@@ -19,6 +22,9 @@ export type Pozycja = {
 	opis: string,
 	prad: number?, -- koszt na dzień
 	uzycie: Uzycie?,
+	jeden: boolean?, -- można mieć tylko jeden
+	wSciance: boolean?, -- stoi w ścianie frontowej (z = 0), np. wejście
+	przejscia: { Przejscie }?, -- gdzie da się chodzić w środku, np. w szatni i między bramkami
 }
 
 -- Sprzęt postawiony na działce (grupa claude)
@@ -29,6 +35,7 @@ export type Pracownik = { id: number, imie: string, rola: string, poziom: number
 
 -- Pełny stan gry, który serwer wysyła do ekranu gracza
 export type Stan = {
+	dzialka: number, -- numer działki, potrzebny do Siatka.wSwiecie
 	pieniadze: number,
 	dzien: number,
 	minuta: number, -- minuta doby, 480 = 8:00

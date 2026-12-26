@@ -22,8 +22,31 @@ Maszyny.znajdz("lawka")    -- jeden wpis albo nil
 Maszyny.zbuduj("lawka")    -- nowy Model
 ```
 
+Pola dodatkowe w katalogu:
+
+- `jeden = true`: można mieć tylko jeden taki sprzęt.
+- `wSciance = true`: stoi w ścianie frontowej, na `z = 0` i z `obrot = 0`.
+- `przejscia`: prostokąty, po których da się chodzić wewnątrz sprzętu.
+
+Wejście musi mieć `id = "wejscie"`, `jeden` i `wSciance`. Bramki, szatnia i prysznice potrzebują `przejscia`, bo inaczej są dla klientów pełną ścianą. Przejście musi dochodzić do krawędzi sprzętu tam, gdzie się wchodzi.
+
 Środek podstawy modelu jest w punkcie (0, 0, 0), a przód patrzy w +Z. Model mieści się w `szer` × `gleb` z katalogu. Wszystkie części są zakotwiczone.
 
+## Ustawianie sprzętu (robi `claude`, używa `cursor` w trybie budowania)
+
+```lua
+local Siatka = require(ReplicatedStorage.Wspolne.Siatka)
+
+local x, z = Siatka.zeSwiata(stan.dzialka, punktPodKursorem)
+x, z = Siatka.przyciagnij(pozycja, x, z, obrot)
+local powod = Siatka.sprawdz(stan.bloki, stan.sprzet, Maszyny.znajdz, { id = pozycja.id, x = x, z = z, obrot = obrot }, uid)
+podglad:PivotTo(Siatka.wSwiecie(stan.dzialka, x, z, obrot))
+```
+
+- `powod` to `nil`, gdy miejsce jest dobre, albo gotowy tekst dla gracza. `uid` podaj tylko przy przesuwaniu. Serwer sprawdza to samo.
+- `Siatka.sprawdz` trwa około 1 ms. Licz ją tylko wtedy, gdy zmieni się `x`, `z` albo `obrot`.
+- Postawione modele są w `workspace.Silownie.<UserId>`. Każdy ma atrybuty `uid` i `id`, po nich rozpoznasz kliknięty sprzęt.
+- `kup` zwraca dodatkowo `uid`, a `sprzedaj` zwraca `zwrot`: 60% ceny, a za zepsuty sprzęt 30%.
 ## Serwer do gracza (robi `claude`, odbiera `cursor`)
 
 `Siec.Zdarzenie.OnClientEvent(nazwa, dane)`
@@ -40,9 +63,9 @@ Maszyny.zbuduj("lawka")    -- nowy Model
 | Nazwa | Dane | Działa? |
 |---|---|---|
 | `stan` | `{}` | tak |
-| `kup` | `{ id, x, z, obrot }` | jeszcze nie |
-| `przesun` | `{ uid, x, z, obrot }` | jeszcze nie |
-| `sprzedaj` | `{ uid }` | jeszcze nie |
+| `kup` | `{ id, x, z, obrot }` | tak |
+| `przesun` | `{ uid, x, z, obrot }` | tak |
+| `sprzedaj` | `{ uid }` | tak |
 | `napraw` | `{ uid }` | jeszcze nie |
 | `blok` | `{ kolumna, rzad, typ }` | jeszcze nie |
 | `otworz` | `{ otwarta }` | jeszcze nie |
