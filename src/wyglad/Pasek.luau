@@ -236,17 +236,27 @@ local function kafel(rodzic: Instance, nazwa: string, kolejnosc: number, kolor: 
 end
 
 local function wskazowka(rodzic: Instance, nazwa: string, dlugosc: number, grubosc: number, kolor: Color3): Frame
+	local os = Instance.new("Frame")
+	os.Name = nazwa
+	os.BackgroundTransparency = 1
+	os.BorderSizePixel = 0
+	os.AnchorPoint = Vector2.new(0.5, 0.5)
+	os.Position = UDim2.fromScale(0.5, 0.5)
+	os.Size = UDim2.fromScale(1, 1)
+	os.ZIndex = 3
+	os.Parent = rodzic
+
 	local reka = Instance.new("Frame")
-	reka.Name = nazwa
+	reka.Name = "Reka"
 	reka.BackgroundColor3 = kolor
 	reka.BorderSizePixel = 0
-	reka.AnchorPoint = Vector2.new(0.5, 0.82)
+	reka.AnchorPoint = Vector2.new(0.5, 1)
 	reka.Position = UDim2.fromScale(0.5, 0.5)
 	reka.Size = UDim2.fromOffset(grubosc, dlugosc)
 	reka.ZIndex = 3
-	reka.Parent = rodzic
+	reka.Parent = os
 	rog(reka, 1)
-	return reka
+	return os
 end
 
 local function ustawZegar(zegar: Frame, minuta: number, dzien: number)
@@ -304,12 +314,14 @@ local function ukladTarczy(tarcza: Frame, rozmiar: number)
 		end
 	end
 	local mala = tarcza:FindFirstChild("Mala")
-	if mala and mala:IsA("Frame") then
-		mala.Size = UDim2.fromOffset(math.max(4, math.floor(rozmiar * 0.045)), math.floor(rozmiar * 0.30))
+	local malaReka = mala and mala:FindFirstChild("Reka")
+	if malaReka and malaReka:IsA("Frame") then
+		malaReka.Size = UDim2.fromOffset(math.max(4, math.floor(rozmiar * 0.04)), math.floor(rozmiar * 0.24))
 	end
 	local duza = tarcza:FindFirstChild("Duza")
-	if duza and duza:IsA("Frame") then
-		duza.Size = UDim2.fromOffset(math.max(2, math.floor(rozmiar * 0.024)), math.floor(rozmiar * 0.40))
+	local duzaReka = duza and duza:FindFirstChild("Reka")
+	if duzaReka and duzaReka:IsA("Frame") then
+		duzaReka.Size = UDim2.fromOffset(math.max(2, math.floor(rozmiar * 0.022)), math.floor(rozmiar * 0.32))
 	end
 	local srodek = tarcza:FindFirstChild("Srodek")
 	if srodek and srodek:IsA("Frame") then
@@ -330,16 +342,15 @@ local function zrobZegar(rodzic: Instance): Frame
 
 	local tarcza = Instance.new("Frame")
 	tarcza.Name = "Tarcza"
-	tarcza.BackgroundColor3 = Color3.fromRGB(255, 248, 230)
+	tarcza.BackgroundColor3 = Color3.fromRGB(214, 216, 220)
 	tarcza.BorderSizePixel = 0
 	tarcza.AnchorPoint = Vector2.new(0.5, 0)
 	tarcza.Position = UDim2.new(0.5, 0, 0, 0)
 	tarcza.Size = UDim2.fromOffset(118, 118)
 	tarcza.Parent = pudelko
 	rog(tarcza, 1)
-	obrys(tarcza, 5, Color3.fromRGB(214, 154, 48))
-	cien(tarcza, CIEMNY, 4)
-	polysk(tarcza, Color3.fromRGB(255, 244, 214))
+	obrys(tarcza, 4, Color3.fromRGB(88, 92, 98))
+	cien(tarcza, CIEMNY, 3)
 
 	local pierscien = Instance.new("Frame")
 	pierscien.Name = "Pierscien"
@@ -347,12 +358,12 @@ local function zrobZegar(rodzic: Instance): Frame
 	pierscien.BorderSizePixel = 0
 	pierscien.Parent = tarcza
 	rog(pierscien, 1)
-	obrys(pierscien, 2, Color3.fromRGB(232, 196, 120))
+	obrys(pierscien, 1, Color3.fromRGB(168, 172, 178))
 
 	for i = 0, 59 do
 		local znaczek = Instance.new("Frame")
 		znaczek.Name = "Znaczek" .. i
-		znaczek.BackgroundColor3 = if i % 5 == 0 then Color3.fromRGB(72, 42, 16) else Color3.fromRGB(176, 138, 82)
+		znaczek.BackgroundColor3 = if i % 5 == 0 then Color3.fromRGB(52, 54, 58) else Color3.fromRGB(132, 136, 142)
 		znaczek.BorderSizePixel = 0
 		znaczek.AnchorPoint = Vector2.new(0.5, 0.5)
 		znaczek.ZIndex = 2
@@ -366,30 +377,30 @@ local function zrobZegar(rodzic: Instance): Frame
 		numer.BackgroundTransparency = 1
 		numer.AnchorPoint = Vector2.new(0.5, 0.5)
 		numer.Font = Enum.Font.FredokaOne
-		numer.TextColor3 = Color3.fromRGB(72, 42, 16)
+		numer.TextColor3 = Color3.fromRGB(42, 44, 48)
 		numer.Text = tostring(n)
 		numer.ZIndex = 2
 		numer.Parent = tarcza
 	end
 
-	wskazowka(tarcza, "Mala", 28, 5, Color3.fromRGB(56, 34, 14))
-	wskazowka(tarcza, "Duza", 40, 3, Color3.fromRGB(176, 78, 22))
-	local srodek = kolo(tarcza, 10, Color3.fromRGB(214, 154, 48), 54, 54)
+	wskazowka(tarcza, "Mala", 28, 5, Color3.fromRGB(36, 38, 42))
+	wskazowka(tarcza, "Duza", 40, 3, Color3.fromRGB(78, 82, 88))
+	local srodek = kolo(tarcza, 10, Color3.fromRGB(58, 62, 68), 54, 54)
 	srodek.Name = "Srodek"
 	srodek.ZIndex = 4
-	obrys(srodek, 2, Color3.fromRGB(72, 42, 16))
+	obrys(srodek, 1, Color3.fromRGB(28, 30, 34))
 	ukladTarczy(tarcza, 118)
 
 	local tabliczka = Instance.new("Frame")
 	tabliczka.Name = "Tabliczka"
-	tabliczka.BackgroundColor3 = Color3.fromRGB(36, 28, 18)
+	tabliczka.BackgroundColor3 = Color3.fromRGB(58, 60, 64)
 	tabliczka.BorderSizePixel = 0
 	tabliczka.AnchorPoint = Vector2.new(0.5, 0)
 	tabliczka.Position = UDim2.new(0.5, 0, 0, 124)
 	tabliczka.Size = UDim2.fromOffset(118, 46)
 	tabliczka.Parent = pudelko
-	rog(tabliczka, 0.35)
-	obrys(tabliczka, 2, Color3.fromRGB(214, 154, 48))
+	rog(tabliczka, 0.28)
+	obrys(tabliczka, 2, Color3.fromRGB(88, 92, 98))
 	cien(tabliczka, CIEMNY, 3)
 
 	local czas = Instance.new("TextLabel")
@@ -400,7 +411,7 @@ local function zrobZegar(rodzic: Instance): Frame
 	czas.Size = UDim2.new(1, -8, 0, 24)
 	czas.Font = Enum.Font.FredokaOne
 	czas.TextSize = 22
-	czas.TextColor3 = Color3.fromRGB(255, 236, 196)
+	czas.TextColor3 = Color3.fromRGB(236, 238, 240)
 	czas.Text = "—"
 	czas.Parent = tabliczka
 
@@ -412,7 +423,7 @@ local function zrobZegar(rodzic: Instance): Frame
 	dzien.Size = UDim2.new(1, -8, 0, 18)
 	dzien.Font = Enum.Font.GothamBold
 	dzien.TextSize = 14
-	dzien.TextColor3 = Color3.fromRGB(255, 214, 120)
+	dzien.TextColor3 = Color3.fromRGB(188, 192, 198)
 	dzien.Text = "Day —"
 	dzien.Parent = tabliczka
 

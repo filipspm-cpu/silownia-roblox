@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-10. Zegar ma być szary i prostszy. Wskazówki mają pokazywać właściwą godzinę.
+(nic)
 
 ## Prośby do innych
 
@@ -25,3 +25,4 @@ Ten plik zmienia tylko grupa `cursor`.
 7. NPC Bartss23 widać w Studio bez Play. Ma idle z konta właściciela. Sprawdzone w edycji i po Play.
 8. Na środku u góry: Cash, Rating, Memberships. W prawym górnym rogu okrągły zegar z godziną i dniem. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 9. Cash, Rating i Memberships są wyżej. Zegar ma cyfry 1–12, wskazówki na właściwej godzinie oraz godzinę i dzień pod tarczą. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
+10. Zegar jest szary i prostszy. Wskazówki pokazują właściwą godzinę, na przykład o 8:00 krótka na 8, a długa na 12. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
