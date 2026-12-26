@@ -1,11 +1,10 @@
--- Pasek na górze ekranu. Pokazuje stan z serwera i niczego nie liczy.
+-- Statystyki po bokach ekranu. Pokazuje stan z serwera i niczego nie liczy.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Typy = require(ReplicatedStorage:WaitForChild("Wspolne"):WaitForChild("Typy"))
 
 local CIEMNY = Color3.fromRGB(16, 14, 26)
 local BIALY = Color3.fromRGB(255, 255, 255)
-local ZLOTO = Color3.fromRGB(255, 206, 84)
 
 local Pasek = {}
 
@@ -237,110 +236,73 @@ local function kafel(rodzic: Instance, nazwa: string, kolejnosc: number, kolor: 
 	return wartosc
 end
 
+local function kolumna(rodzic: Instance, nazwa: string, prawa: boolean): Frame
+	local ramka = Instance.new("Frame")
+	ramka.Name = nazwa
+	ramka.BackgroundTransparency = 1
+	ramka.AutomaticSize = Enum.AutomaticSize.XY
+	ramka.AnchorPoint = if prawa then Vector2.new(1, 0) else Vector2.new(0, 0)
+	ramka.Position = if prawa then UDim2.new(1, -16, 0, 16) else UDim2.new(0, 16, 0, 16)
+	ramka.Parent = rodzic
+
+	local uklad = Instance.new("UIListLayout")
+	uklad.FillDirection = Enum.FillDirection.Vertical
+	uklad.HorizontalAlignment = if prawa then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left
+	uklad.SortOrder = Enum.SortOrder.LayoutOrder
+	uklad.Padding = UDim.new(0, 10)
+	uklad.Parent = ramka
+
+	return ramka
+end
+
 function Pasek.utworz(ekran: ScreenGui)
 	local ramka = Instance.new("Frame")
 	ramka.Name = "Pasek"
 	ramka.BackgroundTransparency = 1
-	ramka.Size = UDim2.new(1, 0, 0, 0)
-	ramka.AutomaticSize = Enum.AutomaticSize.Y
+	ramka.Size = UDim2.fromScale(1, 1)
 	ramka.Parent = ekran
 
-	local odstep = Instance.new("UIPadding")
-	odstep.PaddingTop = UDim.new(0, 12)
-	odstep.PaddingLeft = UDim.new(0, 12)
-	odstep.PaddingRight = UDim.new(0, 12)
-	odstep.Parent = ramka
-
-	local taca = Instance.new("Frame")
-	taca.Name = "Taca"
-	taca.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
-	taca.BackgroundTransparency = 0.12
-	taca.BorderSizePixel = 0
-	taca.AutomaticSize = Enum.AutomaticSize.XY
-	taca.AnchorPoint = Vector2.new(0.5, 0)
-	taca.Position = UDim2.new(0.5, 0, 0, 12)
-	taca.Parent = ramka
-	local limit = Instance.new("UISizeConstraint")
-	limit.Name = "Limit"
-	limit.Parent = taca
-	local tacaRog = Instance.new("UICorner")
-	tacaRog.CornerRadius = UDim.new(0, 22)
-	tacaRog.Parent = taca
-	obrys(taca, 3, ZLOTO)
-	cien(taca, CIEMNY, 8)
-
-	local tacaOdstep = Instance.new("UIPadding")
-	tacaOdstep.PaddingLeft = UDim.new(0, 10)
-	tacaOdstep.PaddingRight = UDim.new(0, 10)
-	tacaOdstep.PaddingTop = UDim.new(0, 8)
-	tacaOdstep.PaddingBottom = UDim.new(0, 8)
-	tacaOdstep.Parent = taca
-
-	local uklad = Instance.new("UIListLayout")
-	uklad.FillDirection = Enum.FillDirection.Horizontal
-	uklad.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	uklad.VerticalAlignment = Enum.VerticalAlignment.Center
-	uklad.SortOrder = Enum.SortOrder.LayoutOrder
-	uklad.Padding = UDim.new(0, 10)
-	uklad.Wraps = true
-	uklad.Parent = taca
+	local lewa = kolumna(ramka, "Lewa", false)
+	local prawa = kolumna(ramka, "Prawa", true)
 
 	local ladowanie = Instance.new("TextLabel")
 	ladowanie.Name = "Ladowanie"
 	ladowanie.BackgroundColor3 = Color3.fromRGB(88, 92, 255)
 	ladowanie.AutomaticSize = Enum.AutomaticSize.XY
+	ladowanie.AnchorPoint = Vector2.new(0.5, 0)
+	ladowanie.Position = UDim2.new(0.5, 0, 0, 16)
 	ladowanie.Font = Enum.Font.FredokaOne
 	ladowanie.TextSize = 22
 	ladowanie.TextColor3 = BIALY
 	ladowanie.Text = "  Wczytuję siłownię…  "
-	ladowanie.LayoutOrder = 0
-	ladowanie.Parent = taca
+	ladowanie.Parent = ramka
 	rog(ladowanie, 0.5)
 	obrys(ladowanie, 3, CIEMNY)
 	polysk(ladowanie, Color3.fromRGB(88, 92, 255))
 
-	local pieniadze = kafel(taca, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Pieniądze")
-	local dzien = kafel(taca, "Dzien", 2, Color3.fromRGB(64, 148, 255), "dzien", "Dzień")
-	local czas = kafel(taca, "Godzina", 3, Color3.fromRGB(146, 92, 255), "zegar", "Godzina")
-	local ocenaWartosc = kafel(taca, "Ocena", 4, Color3.fromRGB(255, 186, 46), "gwiazda", "Ocena")
-	local karnety = kafel(taca, "Karnety", 5, Color3.fromRGB(255, 92, 122), "karnet", "Karnety")
+	local pieniadze = kafel(lewa, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Pieniądze")
+	local dzien = kafel(lewa, "Dzien", 2, Color3.fromRGB(64, 148, 255), "dzien", "Dzień")
+	local czas = kafel(lewa, "Godzina", 3, Color3.fromRGB(146, 92, 255), "zegar", "Godzina")
+	local ocenaWartosc = kafel(prawa, "Ocena", 1, Color3.fromRGB(255, 186, 46), "gwiazda", "Ocena")
+	local karnety = kafel(prawa, "Karnety", 2, Color3.fromRGB(255, 92, 122), "karnet", "Karnety")
 
-	taca.Pieniadze.Visible = false
-	taca.Dzien.Visible = false
-	taca.Godzina.Visible = false
-	taca.Ocena.Visible = false
-	taca.Karnety.Visible = false
-
-	local function dopasuj()
-		local kamera = workspace.CurrentCamera
-		local szerokosc = if kamera then kamera.ViewportSize.X else 1280
-		limit.MaxSize = Vector2.new(math.max(220, szerokosc - 24), 10000)
-		if szerokosc < 780 then
-			taca.AutomaticSize = Enum.AutomaticSize.Y
-			taca.Size = UDim2.new(1, -24, 0, 0)
-		else
-			taca.Size = UDim2.fromOffset(0, 0)
-			taca.AutomaticSize = Enum.AutomaticSize.XY
-		end
-	end
-
-	dopasuj()
-	local kamera = workspace.CurrentCamera
-	if kamera then
-		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
-	end
+	lewa.Pieniadze.Visible = false
+	lewa.Dzien.Visible = false
+	lewa.Godzina.Visible = false
+	prawa.Ocena.Visible = false
+	prawa.Karnety.Visible = false
 
 	return {
 		pokaz = function(stan: Typy.Stan)
 			ladowanie.Visible = false
-			taca.Pieniadze.Visible = true
-			taca.Dzien.Visible = true
-			taca.Godzina.Visible = true
-			taca.Ocena.Visible = true
-			taca.Karnety.Visible = true
+			lewa.Pieniadze.Visible = true
+			lewa.Dzien.Visible = true
+			lewa.Godzina.Visible = true
+			prawa.Ocena.Visible = true
+			prawa.Karnety.Visible = true
 			pieniadze.Text = zl(stan.pieniadze) .. " zł"
 			dzien.Text = tostring(stan.dzien)
-			local numer = taca.Dzien.Ikona:FindFirstChild("Numer", true)
+			local numer = lewa.Dzien.Ikona:FindFirstChild("Numer", true)
 			if numer and numer:IsA("TextLabel") then
 				numer.Text = tostring(stan.dzien)
 			end
