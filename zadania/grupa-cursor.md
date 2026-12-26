@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+7. NPC Bartss23 ma być widoczny w Studio bez Play i ma mieć tę samą animację co postać właściciela.
 
 ## Prośby do innych
 
