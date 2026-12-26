@@ -9,12 +9,11 @@ galaz=$(git symbolic-ref --short -q HEAD)
 pliki=$(git -c core.quotepath=off diff --cached --name-only --no-renames)
 
 case "$grupa" in
-	claude) obce=$(printf '%s\n' "$pliki" | grep -E '^(src/wyglad/|src/maszyny/|wzor/|zadania/grupa-(cursor|codex)\.md$)') ;;
-	cursor) obce=$(printf '%s\n' "$pliki" | grep -vE '^(src/wyglad/|zadania/grupa-cursor\.md$)') ;;
-	codex) obce=$(printf '%s\n' "$pliki" | grep -vE '^(src/maszyny/|zadania/grupa-codex\.md$)') ;;
+	claude) obce=$(printf '%s\n' "$pliki" | grep -E '^(src/wyglad/|src/maszyny/|wzor/|zadania/grupa-cursor\.md$)') ;;
+	cursor) obce=$(printf '%s\n' "$pliki" | grep -vE '^(src/wyglad/|src/maszyny/|zadania/grupa-cursor\.md$)') ;;
 	*)
 		echo "STOP: ten komputer nie ma ustawionej grupy."
-		echo "Wpisz: git config grupa.nazwa claude   (albo cursor, albo codex)"
+		echo "Wpisz: git config grupa.nazwa claude   (albo cursor)"
 		exit 1
 		;;
 esac

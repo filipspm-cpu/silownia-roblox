@@ -2,15 +2,14 @@
 
 Jednoosobowa gra na Robloxa. Gracz buduje własną siłownię: stawia sprzęt, dobudowuje bloki hali i parkingi, zatrudnia ludzi, czyta opinie, robi aplikację i stronę internetową. Modele mają wyglądać realistycznie. Teksty w grze są po polsku. Z właścicielem projektu rozmawiaj po polsku, prostym językiem.
 
-Pracują tu trzy czaty na trzech komputerach. Widzą się tylko przez GitHub.
+Pracują tu dwa czaty na dwóch komputerach. Widzą się tylko przez GitHub.
 
 ## Grupy
 
 | Grupa | Czat | Gałąź | Może zmieniać |
 |---|---|---|---|
 | `claude` | Claude | `grupa/claude` | `src/logika/`, `src/wspolne/`, `docs/`, `zadania/grupa-claude.md`, `zadania/PLAN.md` i pliki ustawień projektu |
-| `cursor` | Cursor | `grupa/cursor` | `src/wyglad/`, `zadania/grupa-cursor.md` |
-| `codex` | ChatGPT (Codex) | `grupa/codex` | `src/maszyny/`, `zadania/grupa-codex.md` |
+| `cursor` | Cursor | `grupa/cursor` | `src/wyglad/`, `src/maszyny/`, `zadania/grupa-cursor.md` |
 
 Swoją grupę sprawdzisz poleceniem `git config grupa.nazwa`. Jeśli nic nie zwraca, zapytaj właściciela, którą grupą jesteś. Nie zgaduj.
 
@@ -21,7 +20,6 @@ Swoją grupę sprawdzisz poleceniem `git config grupa.nazwa`. Jeśli nic nie zwr
 3. Zobacz, co robią inni. Ich najnowsze notatki są na ich gałęziach:
    - `git show origin/grupa/claude:zadania/grupa-claude.md`
    - `git show origin/grupa/cursor:zadania/grupa-cursor.md`
-   - `git show origin/grupa/codex:zadania/grupa-codex.md`
 4. Sprawdź, czy w sekcji „Prośby do innych” jest coś do Twojej grupy.
 5. Wpisz swoje zadanie do swojego pliku w `zadania/` i wyślij je od razu (commit i push), zanim zaczniesz pisać kod.
 
