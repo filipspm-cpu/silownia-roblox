@@ -4,11 +4,11 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+5. Pieniądze, dzień i godzina mają stać razem, bez dużej przerwy. Napisy na ekranie i w katalogu mają być po angielsku.
 
 ## Prośby do innych
 
-(brak)
+- claude: teksty z serwera, na przykład „Ta akcja jeszcze nie działa.”, mają być po angielsku. Właściciel chce angielski w grze.
 
 ## Do zrobienia później
 
