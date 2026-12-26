@@ -8,7 +8,7 @@ local BIALY = Color3.fromRGB(255, 255, 255)
 
 local Pasek = {}
 
-local function zl(kwota: number): string
+local function kasa(kwota: number): string
 	local zaokraglone = math.round(kwota)
 	local znak = if zaokraglone < 0 then "-" else ""
 	local cyfry = tostring(math.abs(zaokraglone))
@@ -18,7 +18,7 @@ local function zl(kwota: number): string
 		cyfry = string.sub(cyfry, 1, -4)
 	end
 	table.insert(kawalki, 1, cyfry)
-	return znak .. table.concat(kawalki, " ")
+	return znak .. "$" .. table.concat(kawalki, ",")
 end
 
 local function godzina(minuta: number): string
@@ -27,8 +27,7 @@ local function godzina(minuta: number): string
 end
 
 local function ocena(wartosc: number): string
-	local tekst = string.format("%.1f", wartosc)
-	return string.sub(tekst, 1, -3) .. "," .. string.sub(tekst, -1)
+	return string.format("%.1f", wartosc)
 end
 
 local function rog(rodzic: Instance, skala: number)
@@ -89,7 +88,7 @@ local function rysujIkone(rodzic: Frame, rodzaj: string, kolor: Color3)
 		znak.Font = Enum.Font.FredokaOne
 		znak.TextSize = 13
 		znak.TextColor3 = Color3.fromRGB(140, 84, 8)
-		znak.Text = "zł"
+		znak.Text = "$"
 		znak.Parent = moneta
 	elseif rodzaj == "dzien" then
 		local kartka = Instance.new("Frame")
@@ -249,7 +248,7 @@ local function kolumna(rodzic: Instance, nazwa: string, prawa: boolean): Frame
 	uklad.FillDirection = Enum.FillDirection.Vertical
 	uklad.HorizontalAlignment = if prawa then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left
 	uklad.SortOrder = Enum.SortOrder.LayoutOrder
-	uklad.Padding = UDim.new(0, 12)
+	uklad.Padding = UDim.new(0, 10)
 	uklad.Parent = ramka
 
 	return ramka
@@ -274,23 +273,17 @@ function Pasek.utworz(ekran: ScreenGui)
 	ladowanie.Font = Enum.Font.FredokaOne
 	ladowanie.TextSize = 22
 	ladowanie.TextColor3 = BIALY
-	ladowanie.Text = "  Wczytuję siłownię…  "
+	ladowanie.Text = "  Loading gym…  "
 	ladowanie.Parent = ramka
 	rog(ladowanie, 0.5)
 	obrys(ladowanie, 3, CIEMNY)
 	polysk(ladowanie, Color3.fromRGB(88, 92, 255))
 
-	local pieniadze = kafel(lewa, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Pieniądze")
-	local przerwa = Instance.new("Frame")
-	przerwa.Name = "Przerwa"
-	przerwa.BackgroundTransparency = 1
-	przerwa.Size = UDim2.fromOffset(1, 22)
-	przerwa.LayoutOrder = 2
-	przerwa.Parent = lewa
-	local dzien = kafel(lewa, "Dzien", 3, Color3.fromRGB(64, 148, 255), "dzien", "Dzień")
-	local czas = kafel(lewa, "Godzina", 4, Color3.fromRGB(146, 92, 255), "zegar", "Godzina")
-	local ocenaWartosc = kafel(prawa, "Ocena", 1, Color3.fromRGB(255, 186, 46), "gwiazda", "Ocena")
-	local karnety = kafel(prawa, "Karnety", 2, Color3.fromRGB(255, 92, 122), "karnet", "Karnety")
+	local pieniadze = kafel(lewa, "Pieniadze", 1, Color3.fromRGB(46, 196, 92), "moneta", "Cash")
+	local dzien = kafel(lewa, "Dzien", 2, Color3.fromRGB(64, 148, 255), "dzien", "Day")
+	local czas = kafel(lewa, "Godzina", 3, Color3.fromRGB(146, 92, 255), "zegar", "Time")
+	local ocenaWartosc = kafel(prawa, "Ocena", 1, Color3.fromRGB(255, 186, 46), "gwiazda", "Rating")
+	local karnety = kafel(prawa, "Karnety", 2, Color3.fromRGB(255, 92, 122), "karnet", "Memberships")
 
 	lewa.Pieniadze.Visible = false
 	lewa.Dzien.Visible = false
@@ -306,7 +299,7 @@ function Pasek.utworz(ekran: ScreenGui)
 			lewa.Godzina.Visible = true
 			prawa.Ocena.Visible = true
 			prawa.Karnety.Visible = true
-			pieniadze.Text = zl(stan.pieniadze) .. " zł"
+			pieniadze.Text = kasa(stan.pieniadze)
 			dzien.Text = tostring(stan.dzien)
 			local numer = lewa.Dzien.Ikona:FindFirstChild("Numer", true)
 			if numer and numer:IsA("TextLabel") then

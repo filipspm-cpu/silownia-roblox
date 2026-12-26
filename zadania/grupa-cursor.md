@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-5. Pieniądze, dzień i godzina mają stać razem, bez dużej przerwy. Napisy na ekranie i w katalogu mają być po angielsku.
+(nic)
 
 ## Prośby do innych
 
@@ -20,3 +20,4 @@ Ten plik zmienia tylko grupa `cursor`.
 2. Pasek wygląda jak HUD z gry: kolorowe plakietki, ikony, cień i złota ramka. Sprawdzone w Studio na komputerze i na iPhonie.
 3. Statystyki są rozłożone po bokach: pieniądze, dzień i godzina po lewej, ocena i karnety po prawej. Bez jednego paska u góry. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
 4. Statystyki są bardziej pośrodku boków, a nie przy górze. Po lewej pieniądze osobno, niżej dzień i godzina. Po prawej ocena i karnety. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo).
+5. Cash, Day i Time stoją razem, bez dużej przerwy. Napisy na ekranie i w katalogu są po angielsku. Sprawdzone w Studio na komputerze i na iPhonie (poziomo i pionowo). Katalog sprawdzony w pliku, bo sklep jeszcze nie jest na ekranie.
