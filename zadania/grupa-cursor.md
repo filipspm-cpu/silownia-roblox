@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+1. Pasek na górze: pieniądze, dzień i godzina, ocena, karnety. Ekran tylko pokazuje stan z serwera, niczego nie liczy.
 
 ## Prośby do innych
 
