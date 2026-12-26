@@ -1,0 +1,33 @@
+#!/bin/sh
+# Nie pozwala zapisać zmian w plikach innej grupy. Podział opisuje AGENTS.md.
+
+# Przy dołączaniu main zmieniają się pliki wszystkich grup i to jest w porządku.
+[ -f "$(git rev-parse --git-path MERGE_HEAD)" ] && exit 0
+
+grupa=$(git config grupa.nazwa)
+galaz=$(git symbolic-ref --short -q HEAD)
+pliki=$(git -c core.quotepath=off diff --cached --name-only --no-renames)
+
+case "$grupa" in
+	claude) obce=$(printf '%s\n' "$pliki" | grep -E '^(src/wyglad/|src/maszyny/|wzor/|zadania/grupa-(cursor|codex)\.md$)') ;;
+	cursor) obce=$(printf '%s\n' "$pliki" | grep -vE '^(src/wyglad/|zadania/grupa-cursor\.md$)') ;;
+	codex) obce=$(printf '%s\n' "$pliki" | grep -vE '^(src/maszyny/|zadania/grupa-codex\.md$)') ;;
+	*)
+		echo "STOP: ten komputer nie ma ustawionej grupy."
+		echo "Wpisz: git config grupa.nazwa claude   (albo cursor, albo codex)"
+		exit 1
+		;;
+esac
+
+if [ "$galaz" != "grupa/$grupa" ]; then
+	echo "STOP: jesteś na gałęzi '$galaz', a grupa $grupa pracuje na 'grupa/$grupa'."
+	exit 1
+fi
+
+if [ -n "$obce" ]; then
+	echo "STOP: te pliki należą do innej grupy niż $grupa:"
+	printf '%s\n' "$obce"
+	echo "Cofnij te zmiany i wpisz prośbę w zadania/grupa-$grupa.md."
+	exit 1
+fi
+exit 0
