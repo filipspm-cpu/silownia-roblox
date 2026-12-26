@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+13. Na telefonie Cash nachodzi na menu Roblox po lewej. Trzeba to odsunąć.
 
 ## Prośby do innych
 
