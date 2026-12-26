@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-(nic)
+11. Przysunąć Cash, Rating, Memberships i zegar wyżej, bo odstęp od góry jest za duży.
 
 ## Prośby do innych
 
