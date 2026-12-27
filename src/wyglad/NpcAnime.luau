@@ -2,6 +2,7 @@
 -- Wszystko jest tylko na niby u gracza: nie rusza pieniędzy ani stanu gry.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -117,7 +118,83 @@ local function koktajl(model: Instance)
 	Debris:AddItem(zbior, 10)
 end
 
-local function menu(model: Instance, root: BasePart, graj: (string, number?) -> ())
+local STAL, CIEMNY = Color3.fromRGB(176, 180, 188), Color3.fromRGB(88, 92, 102)
+
+local function staw(model: Instance, nazwa: string, zlacze: string): any
+	local c = model:FindFirstChild(nazwa)
+	local j = c and c:FindFirstChild(zlacze)
+	return if j and (j:IsA("Motor6D") or j:IsA("AnimationConstraint")) then j else nil
+end
+
+-- Ręce z przodu, nadgarstki razem, jak przy zwykłym aresztowaniu.
+local POZA_KAJDANKI = {
+	{ "LeftUpperArm", "LeftShoulder", CFrame.Angles(math.rad(-90), math.rad(120), math.rad(80)) },
+	{ "RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(-90), math.rad(-120), math.rad(-80)) },
+	{ "LeftLowerArm", "LeftElbow", CFrame.Angles(math.rad(-90), 0, math.rad(20)) },
+	{ "RightLowerArm", "RightElbow", CFrame.Angles(math.rad(-90), 0, math.rad(-20)) },
+}
+
+local function obracz(reka: BasePart, rodzic: Instance): Attachment
+	local p = Instance.new("Part")
+	p.Name = "Obracz"
+	p.Shape = Enum.PartType.Cylinder
+	p.Size = Vector3.new(0.12, 0.38, 0.38)
+	p.Color = STAL
+	p.Material = Enum.Material.Metal
+	p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
+	p.CFrame = reka.CFrame * CFrame.new(0, -0.12, 0) * CFrame.Angles(0, 0, math.rad(90))
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = reka, p
+	w.Parent = p
+	p.Parent = rodzic
+	local a = Instance.new("Attachment")
+	a.Name = "Lancuch"
+	a.Parent = p
+	return a
+end
+
+local function zalozKajdanki(model: Instance): (Model, RBXScriptConnection)
+	local lewa = model:FindFirstChild("LeftHand") :: BasePart
+	local prawa = model:FindFirstChild("RightHand") :: BasePart
+	local zbior = Instance.new("Model")
+	zbior.Name = "Kajdanki"
+	local a0, a1 = obracz(lewa, zbior), obracz(prawa, zbior)
+	local lancuch = Instance.new("Beam")
+	lancuch.Attachment0, lancuch.Attachment1 = a0, a1
+	lancuch.Color = ColorSequence.new(CIEMNY)
+	lancuch.Width0, lancuch.Width1 = 0.07, 0.07
+	lancuch.FaceCamera = true
+	lancuch.LightEmission = 0
+	lancuch.Parent = zbior
+	local zamek = Instance.new("Part")
+	zamek.Name = "Zamek"
+	zamek.Size = Vector3.new(0.18, 0.22, 0.14)
+	zamek.Color = CIEMNY
+	zamek.Material = Enum.Material.Metal
+	zamek.CanCollide, zamek.CanTouch, zamek.CanQuery, zamek.Massless = false, false, false, true
+	zamek.CFrame = lewa.CFrame * CFrame.new(0, -0.12, 0.16)
+	local wz = Instance.new("WeldConstraint")
+	wz.Part0, wz.Part1 = lewa, zamek
+	wz.Parent = zamek
+	zamek.Parent = zbior
+	zbior.Parent = model
+
+	local stawy = {}
+	for _, e in POZA_KAJDANKI do
+		local j = staw(model, e[1], e[2])
+		if j then
+			table.insert(stawy, { m = j, cf = e[3] })
+		end
+	end
+	local poza = RunService.PreSimulation:Connect(function()
+		for _, s in stawy do
+			s.m.Transform = s.cf
+		end
+	end)
+	return zbior, poza
+end
+
+local function menu(model: Instance, root: BasePart, graj: (string, number?) -> (), stopRuch: () -> ())
 	local gracz = Players.LocalPlayer
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ObjectText = IMIE
@@ -137,7 +214,7 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 	okno.Name = "Okno"
 	okno.AnchorPoint = Vector2.new(0.5, 1)
 	okno.Position = UDim2.new(0.5, 0, 1, -24)
-	okno.Size = UDim2.fromOffset(600, 218)
+	okno.Size = UDim2.fromOffset(600, 274)
 	okno.BackgroundColor3 = TLO
 	okno.BackgroundTransparency = 0.05
 	okno.Active = true
@@ -171,7 +248,7 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 	pole.Name = "Guziki"
 	pole.BackgroundTransparency = 1
 	pole.Position = UDim2.fromOffset(20, 96)
-	pole.Size = UDim2.new(1, -40, 0, 104)
+	pole.Size = UDim2.new(1, -40, 0, 160)
 	pole.Parent = okno
 
 	local numerMowy = 0
@@ -204,10 +281,43 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 		end
 	end
 
-	local glowne: { { any } }
+	local zakuta = false
+	local kajdanki: Model? = nil
+	local pozaKajdanek: RBXScriptConnection? = nil
+	local glowneGuziki: () -> { { any } }
 	local gra: { { any } } = {}
+
+	local function odkuj()
+		if pozaKajdanek then
+			pozaKajdanek:Disconnect()
+			pozaKajdanek = nil
+		end
+		if kajdanki then
+			kajdanki:Destroy()
+			kajdanki = nil
+		end
+		zakuta = false
+	end
+
+	local function zakuj()
+		if zakuta then
+			return
+		end
+		local kok = model:FindFirstChild("Koktajl")
+		if kok then
+			kok:Destroy()
+		end
+		stopRuch()
+		kajdanki, pozaKajdanek = zalozKajdanki(model)
+		zakuta = true
+	end
+
 	for i, znak in ZNAKI do
 		table.insert(gra, { znak, function()
+			if zakuta then
+				powiedz("I can't play like this! Uncuff me first!")
+				return
+			end
 			local jej = los:NextInteger(1, 3)
 			local wynik = (i - jej) % 3
 			if wynik == 0 then
@@ -223,49 +333,80 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 		end })
 	end
 	table.insert(gra, { "Back", function()
-		ustawGuziki(glowne)
+		ustawGuziki(glowneGuziki())
 		powiedz("What should we do next?")
 	end })
 
-	glowne = {
-		{ "Say hi", function()
-			powiedz("Hi hi, " .. gracz.DisplayName .. "! Welcome to the gym!")
-			graj("machanie")
-		end },
-		{ "Dance", function()
-			powiedz("Watch my moves!")
-			graj("taniec" .. los:NextInteger(1, 3), 8)
-		end },
-		{ "Tell a joke", function()
-			powiedz(losowy(ZARTY))
-			graj("smiech")
-		end },
-		{ "Mini game", function()
-			ustawGuziki(gra)
-			powiedz("Rock, paper, scissors! Pick one!")
-		end },
-		{ "Smoothie", function()
-			powiedz("Strawberry! My favorite! Thank you!")
-			graj("doping")
-			koktajl(model)
-		end },
-		{ "Confetti", function()
-			local glowa = model:FindFirstChild("Head")
-			if glowa and glowa:IsA("BasePart") then
-				konfetti(glowa)
-			end
-			powiedz("Yaaay! Party time!")
-			graj("doping")
-		end },
-		{ "Cheer me on", function()
-			powiedz(losowy(DOPING))
-			graj("doping")
-		end },
-		{ "Gym tip", function()
-			powiedz(losowy(PORADY))
-			graj("machanie")
-		end },
-	}
+	glowneGuziki = function()
+		return {
+			{ "Say hi", function()
+				powiedz("Hi hi, " .. gracz.DisplayName .. "! Welcome to the gym!")
+				if not zakuta then
+					graj("machanie")
+				end
+			end },
+			{ "Dance", function()
+				if zakuta then
+					powiedz("I can't dance in cuffs! Uncuff me first!")
+					return
+				end
+				powiedz("Watch my moves!")
+				graj("taniec" .. los:NextInteger(1, 3), 8)
+			end },
+			{ "Tell a joke", function()
+				powiedz(losowy(ZARTY))
+				if not zakuta then
+					graj("smiech")
+				end
+			end },
+			{ "Mini game", function()
+				ustawGuziki(gra)
+				powiedz(if zakuta then "I can try... but my hands are cuffed!" else "Rock, paper, scissors! Pick one!")
+			end },
+			{ "Smoothie", function()
+				if zakuta then
+					powiedz("I can't hold a cup like this!")
+					return
+				end
+				powiedz("Strawberry! My favorite! Thank you!")
+				graj("doping")
+				koktajl(model)
+			end },
+			{ "Confetti", function()
+				local glowa = model:FindFirstChild("Head")
+				if glowa and glowa:IsA("BasePart") then
+					konfetti(glowa)
+				end
+				powiedz("Yaaay! Party time!")
+				if not zakuta then
+					graj("doping")
+				end
+			end },
+			{ "Cheer me on", function()
+				powiedz(losowy(DOPING))
+				if not zakuta then
+					graj("doping")
+				end
+			end },
+			{ "Gym tip", function()
+				powiedz(losowy(PORADY))
+				if not zakuta then
+					graj("machanie")
+				end
+			end },
+			{ if zakuta then "Uncuff" else "Cuff", function()
+				if zakuta then
+					odkuj()
+					powiedz("Phew! Thanks. I'll wait for the officer next time!")
+					graj("machanie")
+				else
+					zakuj()
+					powiedz("Hey! I'm not a criminal! I'll wait for the officer...")
+				end
+				ustawGuziki(glowneGuziki())
+			end },
+		}
+	end
 
 	local function docelowaSkala(): number
 		local v = (Workspace.CurrentCamera :: Camera).ViewportSize
@@ -286,13 +427,15 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 			return
 		end
 		prompt.Enabled = false
-		ustawGuziki(glowne)
+		ustawGuziki(glowneGuziki())
 		local cel = docelowaSkala()
 		skala.Scale = cel * 0.8
 		ekran.Enabled = true
 		TweenService:Create(skala, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = cel }):Play()
-		powiedz("Hiii! I'm " .. IMIE .. "! What do you want to do?")
-		graj("machanie")
+		powiedz(if zakuta then "I'm still cuffed... waiting for the officer!" else "Hiii! I'm " .. IMIE .. "! What do you want to do?")
+		if not zakuta then
+			graj("machanie")
+		end
 		while ekran.Enabled do
 			local postac = gracz.Character
 			local r = postac and postac:FindFirstChild("HumanoidRootPart")
@@ -326,12 +469,16 @@ function NpcAnime.start()
 
 		local teraz: AnimationTrack? = nil
 		local numer = 0
-		local function graj(nazwa: string, czas: number?)
+		local function stopRuch()
 			numer += 1
-			local moj = numer
 			if teraz then
 				teraz:Stop(0.2)
 			end
+			teraz = nil
+		end
+		local function graj(nazwa: string, czas: number?)
+			stopRuch()
+			local moj = numer
 			local t = sciezki[nazwa]
 			teraz = t
 			t:Play(0.25)
@@ -343,11 +490,11 @@ function NpcAnime.start()
 				end)
 			end
 		end
-		menu(model, root, graj)
+		menu(model, root, graj, stopRuch)
 
 		while model.Parent do
 			task.wait(los:NextNumber(CO_ILE_MACHA.Min, CO_ILE_MACHA.Max))
-			if not (teraz and teraz.IsPlaying) then
+			if not model:FindFirstChild("Kajdanki") and not (teraz and teraz.IsPlaying) then
 				graj("machanie")
 			end
 		end
