@@ -8,6 +8,7 @@ Ten plik zmienia tylko grupa `cursor`.
 22. Przyciski przy obiektach (komputer, kubek na napiwki i inne) mają mieć własny wygląd zamiast domyślnego z Robloxa. Moduł `Podpowiedzi.luau` gotowy; wygląd i uruchamianie sprawdzone w Play na próbnych przyciskach. Nie sprawdzono: telefon, pad, start po ponownym Play. Podłączenie w `init.client.luau` czeka na wysłanie razem z zadaniem 21.
 23. Nowa postać NPC: urocza dziewczyna w stylu anime w sportowej bluzie, z animacją stania. Model `NPC_Anime` stoi w miejscu wybranym ręcznie w Studio i istnieje tylko w grze w Studio, nie w plikach. Ruch jest w `NpcAnime.luau`. Wygląd i animacje sprawdzone w Play. Podłączenie w `init.client.luau` czeka na wysłanie razem z zadaniem 21.
 24. Menu rozmowy z Mimi (`NPC_Anime`): taniec, żarty, papier-kamień-nożyce, koktajl, konfetti, doping i porady. Bez wpływu na pieniądze i stan gry. Sprawdzone w Play na komputerze: otwieranie, wszystkie przyciski, animacje i zamykanie X. Nie sprawdzono: telefon, wygląd kubka z koktajlem z bliska, zamykanie po odejściu.
+25. Natalkę (`NPC_Anime`) da się zakuć i odkuć kajdankami jak przy aresztowaniu, pod przyszłego policjanta. Tylko wygląd u gracza.
 
 ## Prośby do innych
 
