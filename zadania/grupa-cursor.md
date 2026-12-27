@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-Nic.
+18. Bramka wyjścia działa tak samo jak wejście, tylko w drugą stronę. Klient przykłada telefon, bramka się otwiera i wypuszcza go. Gracz też przechodzi.
 
 ## Prośby do innych
 
