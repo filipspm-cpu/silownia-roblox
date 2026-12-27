@@ -123,7 +123,7 @@ function Ekwipunek.ubierz(model: Model)
 	cel.CanTouch = false
 	cel.Massless = true
 	cel.Parent = model
-	przyspawaj(tors, cel, CFrame.new(0.35, 0.35, -0.85))
+	przyspawaj(tors, cel, CFrame.new(0.45, 0.1, -0.7))
 
 	local ik = Instance.new("IKControl")
 	ik.Name = "PokazTelefon"
@@ -131,10 +131,54 @@ function Ekwipunek.ubierz(model: Model)
 	ik.ChainRoot = model:FindFirstChild("RightUpperArm")
 	ik.EndEffector = dlon
 	ik.Target = cel
-	ik.SmoothTime = 0.12
+	ik.SmoothTime = 0.08
 	ik.Weight = 1
 	ik.Enabled = false
 	ik.Parent = model:FindFirstChildOfClass("Humanoid")
+end
+
+local function przesunCel(cel: BasePart, punkt: Vector3, czas: number)
+	local start = cel.Position
+	local t0 = os.clock()
+	while os.clock() - t0 < czas do
+		local a = math.clamp((os.clock() - t0) / czas, 0, 1)
+		a = a * a * (3 - 2 * a)
+		cel.CFrame = CFrame.new(start:Lerp(punkt, a))
+		task.wait()
+	end
+	cel.CFrame = CFrame.new(punkt)
+end
+
+function Ekwipunek.przyloz(model: Model, czytnik: Vector3)
+	local cel = model:FindFirstChild("CelTelefonu")
+	local tors = model:FindFirstChild("UpperTorso")
+	local bark = model:FindFirstChild("RightUpperArm")
+	if not (cel and cel:IsA("BasePart") and tors and tors:IsA("BasePart") and bark and bark:IsA("BasePart")) then
+		Ekwipunek.pokazTelefon(model, true)
+		task.wait(1.1)
+		return
+	end
+
+	local spojenie = cel:FindFirstChildOfClass("WeldConstraint")
+	if spojenie then
+		spojenie:Destroy()
+	end
+	cel.Anchored = true
+
+	Ekwipunek.pokazTelefon(model, true)
+	local start = tors.Position + tors.CFrame.LookVector * 0.55 + Vector3.new(0.15, 0.15, 0)
+	cel.CFrame = CFrame.new(start)
+
+	local odBarku = czytnik - bark.Position
+	local dystans = math.max(odBarku.Magnitude, 0.1)
+	local siegniecie = math.clamp(dystans - 0.12, 1.1, 2.05)
+	local przyCzytniku = bark.Position + odBarku.Unit * siegniecie
+
+	przesunCel(cel, przyCzytniku, 0.55)
+	task.wait(0.35)
+	przesunCel(cel, przyCzytniku + odBarku.Unit * 0.16, 0.12)
+	przesunCel(cel, przyCzytniku, 0.14)
+	task.wait(0.28)
 end
 
 function Ekwipunek.pokazTelefon(model: Model, widoczny: boolean)

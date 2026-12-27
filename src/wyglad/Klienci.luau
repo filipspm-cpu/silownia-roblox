@@ -128,9 +128,25 @@ local function przeprowadz(numerKolejny: number)
 	dojdz(humanoid, scan.Position + Vector3.new(0, 3, 0))
 
 	graj(humanoid, STOJ, true)
-	model:PivotTo(CFrame.lookAt(root.Position, root.Position - kierunek))
-	Ekwipunek.pokazTelefon(model, true)
-	task.wait(1.1)
+	local czytnik = Bramka.marker("Reader_" .. pas)
+	if czytnik then
+		local odCzytnika = scan.Position - czytnik.Position
+		odCzytnika = Vector3.new(odCzytnika.X, 0, odCzytnika.Z)
+		if odCzytnika.Magnitude < 0.1 then
+			odCzytnika = Vector3.new(-1, 0, 0)
+		end
+		local podejscie = czytnik.Position + odCzytnika.Unit * 1.65
+		graj(humanoid, CHOD, true)
+		dojdz(humanoid, podejscie + Vector3.new(0, 3, 0))
+		graj(humanoid, STOJ, true)
+		local patrzy = Vector3.new(czytnik.Position.X, root.Position.Y, czytnik.Position.Z)
+		model:PivotTo(CFrame.lookAt(root.Position, patrzy))
+		Ekwipunek.przyloz(model, czytnik.Position)
+	else
+		model:PivotTo(CFrame.lookAt(root.Position, root.Position - kierunek))
+		Ekwipunek.pokazTelefon(model, true)
+		task.wait(1.1)
+	end
 
 	Bramka.otworz(pas)
 	Ekwipunek.pokazTelefon(model, false)

@@ -1,11 +1,11 @@
--- Otwiera skrzydła bramki z mapy i gra krótki, cichy dźwięk. Niczego nie liczy.
+-- Otwiera skrzydła bramki z mapy i gra krótki dźwięk udanej płatności. Niczego nie liczy.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
 local Bramka = {}
 
-local DZWIEK = "rbxassetid://92396086081090"
+local DZWIEK = "rbxassetid://135165335432475"
 
 type Skrzydlo = {
 	kat: number,
@@ -71,14 +71,14 @@ local function przygotujDzwiek(root: BasePart)
 	local player = Instance.new("AudioPlayer")
 	player.Name = "Pikniecie"
 	player.Asset = DZWIEK
-	player.Volume = 0.32
-	player.PlaybackSpeed = 0.92
+	player.Volume = 0.42
+	player.PlaybackSpeed = 1
 	player.Parent = root
 
 	local korektor = Instance.new("AudioEqualizer")
 	korektor.Name = "Lagodny"
-	korektor.HighGain = -10
-	korektor.MidGain = -2
+	korektor.HighGain = -4
+	korektor.MidGain = 0
 	korektor.Parent = root
 
 	local glosnik = Instance.new("AudioEmitter")

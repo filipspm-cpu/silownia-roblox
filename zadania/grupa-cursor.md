@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-17. Przy bramce dźwięk jak po udanej płatności. Klient wyraźniej przykłada telefon do czytnika.
+Nic.
 
 ## Prośby do innych
 
@@ -33,3 +33,4 @@ Ten plik zmienia tylko grupa `cursor`.
 14. Cash, Rating, Memberships i zegar na telefonie już się nie trzęsą. Sprawdzone w Studio na iPhonie 17 Pro poziomo i pionowo oraz na komputerze.
 15. Klienci pojawiają się z torbą sportową, pokazują telefon z kodem QR i przechodzą przez bramkę. Bramka otwiera skrzydła i gra dźwięk. Sprawdzone w Studio po Play: torba na plecach, telefon w dłoni, ekran z kodem włączony przy czytniku, skrzydła się otwierają.
 16. Gdy gracz wchodzi na pas bramki, skrzydła otwierają się same i zamykają po przejściu. Dźwięk jest krótszy i cichszy. Sprawdzone w Studio po Play: przy graczu otworzył się tylko jego pas, po odejściu skrzydła się zamknęły, nowy dźwięk się uruchomił. Nie słuchałem go na słuchawkach.
+17. Przy bramce gra krótki dźwięk jak po udanej płatności. Klient podchodzi do czytnika, wyciąga rękę i przykłada telefon. Sprawdzone w Studio po Play: telefon dochodzi do czytnika, potem gra nowy dźwięk i bramka się otwiera. Nie słuchałem dźwięku na słuchawkach.
