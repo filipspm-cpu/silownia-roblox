@@ -7,6 +7,7 @@ Ten plik zmienia tylko grupa `cursor`.
 21. Ekran komputera MY GYM OS ma wyglądać jak pulpit z dużymi kafelkami aplikacji i sklepem w kartach. Ma być czytelny, ładniejszy i mieć krótkie animacje otwierania, kafelków i kart.
 22. Przyciski przy obiektach (komputer, kubek na napiwki i inne) mają mieć własny wygląd zamiast domyślnego z Robloxa. Moduł `Podpowiedzi.luau` gotowy; wygląd i uruchamianie sprawdzone w Play na próbnych przyciskach. Nie sprawdzono: telefon, pad, start po ponownym Play. Podłączenie w `init.client.luau` czeka na wysłanie razem z zadaniem 21.
 23. Nowa postać NPC: urocza dziewczyna w stylu anime w sportowej bluzie, z animacją stania. Model `NPC_Anime` stoi w miejscu wybranym ręcznie w Studio i istnieje tylko w grze w Studio, nie w plikach. Ruch jest w `NpcAnime.luau`. Wygląd sprawdzony w edycji; animacji w Play nie sprawdzono. Podłączenie w `init.client.luau` czeka na wysłanie razem z zadaniem 21.
+24. Menu rozmowy z Mimi (`NPC_Anime`): taniec, żarty, papier-kamień-nożyce, koktajl, konfetti, doping i porady. Bez wpływu na pieniądze i stan gry.
 
 ## Prośby do innych
 
