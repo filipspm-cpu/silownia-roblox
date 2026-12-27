@@ -157,6 +157,71 @@ local function przeprowadz(numerKolejny: number)
 
 	Bramka.zamknij(pas)
 	Bramka.zwolnij(pas)
+
+	local bramaWyjscia = Bramka.WYJSCIE
+	local pasWyjscia = nil
+	local czekanie = os.clock()
+	while model.Parent and os.clock() - czekanie < 8 do
+		pasWyjscia = Bramka.zajmij(bramaWyjscia)
+		if pasWyjscia then
+			break
+		end
+		task.wait(0.3)
+	end
+	if not pasWyjscia then
+		model:Destroy()
+		return
+	end
+
+	local scanW = Bramka.marker("Lane" .. pasWyjscia .. "_Scan", bramaWyjscia)
+	local przezW = Bramka.marker("Lane" .. pasWyjscia .. "_Through", bramaWyjscia)
+	local wyjscieW = Bramka.marker("Lane" .. pasWyjscia .. "_Exit", bramaWyjscia)
+	if not (scanW and przezW and wyjscieW) then
+		Bramka.zwolnij(pasWyjscia, bramaWyjscia)
+		model:Destroy()
+		return
+	end
+
+	local kierunekW = scanW.Position - wyjscieW.Position
+	kierunekW = Vector3.new(kierunekW.X, 0, kierunekW.Z)
+	if kierunekW.Magnitude < 0.1 then
+		kierunekW = Vector3.new(1, 0, 0)
+	else
+		kierunekW = kierunekW.Unit
+	end
+
+	graj(humanoid, CHOD, true)
+	dojdz(humanoid, scanW.Position + Vector3.new(0, 3, 0))
+	graj(humanoid, STOJ, true)
+
+	local czytnikW = Bramka.marker("Reader_" .. pasWyjscia, bramaWyjscia)
+	if czytnikW then
+		local odCzytnika = scanW.Position - czytnikW.Position
+		odCzytnika = Vector3.new(odCzytnika.X, 0, odCzytnika.Z)
+		if odCzytnika.Magnitude < 0.1 then
+			odCzytnika = kierunekW
+		end
+		local podejscie = czytnikW.Position + odCzytnika.Unit * 1.65
+		graj(humanoid, CHOD, true)
+		dojdz(humanoid, podejscie + Vector3.new(0, 3, 0))
+		graj(humanoid, STOJ, true)
+		local patrzy = Vector3.new(czytnikW.Position.X, root.Position.Y, czytnikW.Position.Z)
+		model:PivotTo(CFrame.lookAt(root.Position, patrzy))
+		Ekwipunek.przyloz(model, czytnikW.Position)
+	else
+		Ekwipunek.pokazTelefon(model, true)
+		task.wait(1.1)
+	end
+
+	Bramka.otworz(pasWyjscia, bramaWyjscia)
+	Ekwipunek.pokazTelefon(model, false)
+	graj(humanoid, CHOD, true)
+	dojdz(humanoid, przezW.Position + Vector3.new(0, 3, 0))
+	dojdz(humanoid, wyjscieW.Position + Vector3.new(0, 3, 0))
+	dojdz(humanoid, wyjscieW.Position - kierunekW * 8 + Vector3.new(0, 3, 0))
+
+	Bramka.zamknij(pasWyjscia, bramaWyjscia)
+	Bramka.zwolnij(pasWyjscia, bramaWyjscia)
 	model:Destroy()
 end
 
@@ -164,7 +229,8 @@ function Klienci.start()
 	task.spawn(function()
 		local folder = ReplicatedStorage:WaitForChild("Ludzie", 8)
 		local bramka = workspace:WaitForChild("MyGym_EntryGate", 8)
-		if not (folder and bramka) then
+		local wyjscie = workspace:WaitForChild("MyGym_ExitGate_L3", 8)
+		if not (folder and bramka and wyjscie) then
 			warn("Brak modeli ludzi albo bramki, klienci się nie pojawią.")
 			return
 		end

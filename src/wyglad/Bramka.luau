@@ -1,4 +1,4 @@
--- Otwiera skrzydła bramki z mapy i gra krótki dźwięk udanej płatności. Niczego nie liczy.
+-- Otwiera skrzydła bramek z mapy i gra krótki dźwięk udanej płatności. Niczego nie liczy.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -6,6 +6,8 @@ local SoundService = game:GetService("SoundService")
 local Bramka = {}
 
 local DZWIEK = "rbxassetid://135165335432475"
+local WEJSCIE = "MyGym_EntryGate"
+local WYJSCIE = "MyGym_ExitGate_L3"
 
 type Skrzydlo = {
 	kat: number,
@@ -14,17 +16,50 @@ type Skrzydlo = {
 	czesci: { { part: BasePart, zamkniete: CFrame } },
 }
 
-local skrzydla: { [string]: Skrzydlo } = {}
-local zajete: { [number]: boolean } = {}
-local powody: { [number]: { [string]: boolean } } = { [1] = {}, [2] = {} }
-local generacja: { [number]: number } = {}
-local odtwarzacz: AudioPlayer? = nil
+type Brama = {
+	nazwa: string,
+	skrzydla: { [string]: Skrzydlo },
+	zajete: { [number]: boolean },
+	powody: { [number]: { [string]: boolean } },
+	generacja: { [number]: number },
+	odtwarzacz: AudioPlayer?,
+	gotowa: boolean,
+}
+
+local bramy: { [string]: Brama } = {}
 local sledzenie = false
 
-local function bramka(): Model?
-	local model = workspace:FindFirstChild("MyGym_EntryGate")
+local function nowa(nazwa: string): Brama
+	local brama = bramy[nazwa]
+	if brama then
+		return brama
+	end
+	brama = {
+		nazwa = nazwa,
+		skrzydla = {},
+		zajete = {},
+		powody = { [1] = {}, [2] = {} },
+		generacja = {},
+		odtwarzacz = nil,
+		gotowa = false,
+	}
+	bramy[nazwa] = brama
+	return brama
+end
+
+local function modelBramki(nazwa: string): Model?
+	local model = workspace:FindFirstChild(nazwa)
 	if model and model:IsA("Model") then
 		return model
+	end
+	return nil
+end
+
+local function wygladBramki(model: Model): Instance?
+	for _, dziecko in model:GetChildren() do
+		if dziecko:IsA("Model") then
+			return dziecko
+		end
 	end
 	return nil
 end
@@ -56,8 +91,8 @@ local function zapewnijSluchacza()
 	przewod.Parent = sluchacz
 end
 
-local function przygotujDzwiek(root: BasePart)
-	if odtwarzacz then
+local function przygotujDzwiek(brama: Brama, root: BasePart)
+	if brama.odtwarzacz then
 		return
 	end
 
@@ -98,46 +133,48 @@ local function przygotujDzwiek(root: BasePart)
 	doGlosnika.TargetInstance = glosnik
 	doGlosnika.Parent = root
 
-	odtwarzacz = player
+	brama.odtwarzacz = player
 end
 
-local function przygotuj()
-	local model = bramka()
+local function przygotuj(nazwa: string): Model?
+	local model = modelBramki(nazwa)
 	if not model then
 		return nil
 	end
+	local brama = nowa(nazwa)
+	if brama.gotowa then
+		return model
+	end
 
 	local zawiasy = model:FindFirstChild("Hinges")
-	local wyglad = model:FindFirstChild("EntryGate")
+	local wyglad = wygladBramki(model)
 	if not (zawiasy and wyglad) then
 		return model
 	end
 
-	if next(skrzydla) == nil then
-		for _, zawias in zawiasy:GetChildren() do
-			if zawias:IsA("BasePart") then
-				local nazwa = string.gsub(zawias.Name, "Hinge_", "")
-				local kat = zawias:GetAttribute("OpenAngle")
-				local czesci = {}
-				for _, part in wyglad:GetChildren() do
-					if part:IsA("BasePart") and string.find(part.Name, "EntryGate_" .. nazwa .. "_", 1, true) == 1 then
-						part.Anchored = true
-						table.insert(czesci, { part = part, zamkniete = part.CFrame })
-					end
+	for _, zawias in zawiasy:GetChildren() do
+		if zawias:IsA("BasePart") then
+			local nazwaSkrzydla = string.gsub(zawias.Name, "Hinge_", "")
+			local kat = zawias:GetAttribute("OpenAngle")
+			local czesci = {}
+			for _, part in wyglad:GetChildren() do
+				if part:IsA("BasePart") and string.find(part.Name, "_" .. nazwaSkrzydla .. "_", 1, true) then
+					part.Anchored = true
+					table.insert(czesci, { part = part, zamkniete = part.CFrame })
 				end
-				skrzydla[nazwa] = {
-					kat = if type(kat) == "number" then kat else 90,
-					alpha = 0,
-					zawias = zawias.CFrame,
-					czesci = czesci,
-				}
 			end
+			brama.skrzydla[nazwaSkrzydla] = {
+				kat = if type(kat) == "number" then kat else 90,
+				alpha = 0,
+				zawias = zawias.CFrame,
+				czesci = czesci,
+			}
 		end
 	end
 
 	local root = model:FindFirstChild("Root")
 	if root and root:IsA("BasePart") then
-		przygotujDzwiek(root)
+		przygotujDzwiek(brama, root)
 	end
 
 	local markery = model:FindFirstChild("NPC_Markers")
@@ -150,11 +187,12 @@ local function przygotuj()
 		end
 	end
 
+	brama.gotowa = next(brama.skrzydla) ~= nil
 	return model
 end
 
-local function ustaw(nazwa: string, alpha: number)
-	local skrzydlo = skrzydla[nazwa]
+local function ustaw(brama: Brama, nazwa: string, alpha: number)
+	local skrzydlo = brama.skrzydla[nazwa]
 	if not skrzydlo then
 		return
 	end
@@ -172,37 +210,37 @@ local function nazwy(numer: number): (string, string)
 	return "Gate2_A", "Gate2_B"
 end
 
-local function animuj(numer: number, cel: number)
-	generacja[numer] = (generacja[numer] or 0) + 1
-	local id = generacja[numer]
+local function animuj(brama: Brama, numer: number, cel: number)
+	brama.generacja[numer] = (brama.generacja[numer] or 0) + 1
+	local id = brama.generacja[numer]
 	local a, b = nazwy(numer)
 	task.spawn(function()
-		local lewe = skrzydla[a]
-		local prawe = skrzydla[b]
+		local lewe = brama.skrzydla[a]
+		local prawe = brama.skrzydla[b]
 		if not (lewe and prawe) then
 			return
 		end
 		local startA = lewe.alpha
 		local startB = prawe.alpha
 		for i = 1, 12 do
-			if generacja[numer] ~= id then
+			if brama.generacja[numer] ~= id then
 				return
 			end
 			local t = i / 12
-			ustaw(a, startA + (cel - startA) * t)
-			ustaw(b, startB + (cel - startB) * t)
+			ustaw(brama, a, startA + (cel - startA) * t)
+			ustaw(brama, b, startB + (cel - startB) * t)
 			task.wait(0.03)
 		end
-		if generacja[numer] ~= id then
+		if brama.generacja[numer] ~= id then
 			return
 		end
-		ustaw(a, cel)
-		ustaw(b, cel)
+		ustaw(brama, a, cel)
+		ustaw(brama, b, cel)
 	end)
 end
 
-local function chceOtwarte(numer: number): boolean
-	for _, tak in powody[numer] do
+local function chceOtwarte(brama: Brama, numer: number): boolean
+	for _, tak in brama.powody[numer] do
 		if tak then
 			return true
 		end
@@ -210,8 +248,8 @@ local function chceOtwarte(numer: number): boolean
 	return false
 end
 
-local function zagraj()
-	local player = odtwarzacz
+local function zagraj(brama: Brama)
+	local player = brama.odtwarzacz
 	if not player then
 		return
 	end
@@ -219,24 +257,32 @@ local function zagraj()
 	player:Play()
 end
 
-local function ustawPowod(numer: number, powod: string, tak: boolean)
-	przygotuj()
-	local bylo = chceOtwarte(numer)
-	powody[numer][powod] = if tak then true else nil
-	local jest = chceOtwarte(numer)
+local function ustawPowod(nazwaBramki: string, numer: number, powod: string, tak: boolean)
+	przygotuj(nazwaBramki)
+	local brama = bramy[nazwaBramki]
+	if not brama then
+		return
+	end
+	local bylo = chceOtwarte(brama, numer)
+	brama.powody[numer][powod] = if tak then true else nil
+	local jest = chceOtwarte(brama, numer)
 	if jest and not bylo then
-		zagraj()
-		animuj(numer, 1)
+		zagraj(brama)
+		animuj(brama, numer, 1)
 	elseif bylo and not jest then
-		animuj(numer, 0)
+		animuj(brama, numer, 0)
 	end
 end
 
-local function czekaj(numer: number, cel: number)
+local function czekaj(nazwaBramki: string, numer: number, cel: number)
+	local brama = bramy[nazwaBramki]
+	if not brama then
+		return
+	end
 	local a = nazwy(numer)
 	local start = os.clock()
 	while os.clock() - start < 1.2 do
-		local skrzydlo = skrzydla[a]
+		local skrzydlo = brama.skrzydla[a]
 		if skrzydlo and math.abs(skrzydlo.alpha - cel) < 0.02 then
 			return
 		end
@@ -244,12 +290,23 @@ local function czekaj(numer: number, cel: number)
 	end
 end
 
-local function pasDla(pozycja: Vector3): number?
+function Bramka.marker(nazwa: string, nazwaBramki: string?): BasePart?
+	local wybrana = nazwaBramki or WEJSCIE
+	local model = przygotuj(wybrana)
+	local markery = model and model:FindFirstChild("NPC_Markers")
+	local marker = markery and markery:FindFirstChild(nazwa)
+	if marker and marker:IsA("BasePart") then
+		return marker
+	end
+	return nil
+end
+
+local function pasDla(nazwaBramki: string, pozycja: Vector3): number?
 	local najlepszy = nil
 	local najblizej = math.huge
 	for numer = 1, 2 do
-		local scan = Bramka.marker("Lane" .. numer .. "_Scan")
-		local wyjscie = Bramka.marker("Lane" .. numer .. "_Exit")
+		local scan = Bramka.marker("Lane" .. numer .. "_Scan", nazwaBramki)
+		local wyjscie = Bramka.marker("Lane" .. numer .. "_Exit", nazwaBramki)
 		if scan and wyjscie then
 			local srodekZ = (scan.Position.Z + wyjscie.Position.Z) / 2
 			local odlegloscZ = math.abs(pozycja.Z - srodekZ)
@@ -266,40 +323,41 @@ local function pasDla(pozycja: Vector3): number?
 	return najlepszy
 end
 
-function Bramka.marker(nazwa: string): BasePart?
-	local model = przygotuj()
-	local markery = model and model:FindFirstChild("NPC_Markers")
-	local marker = markery and markery:FindFirstChild(nazwa)
-	if marker and marker:IsA("BasePart") then
-		return marker
+function Bramka.zajmij(nazwaBramki: string?): number?
+	local wybrana = nazwaBramki or WEJSCIE
+	przygotuj(wybrana)
+	local brama = bramy[wybrana]
+	if not brama then
+		return nil
 	end
-	return nil
-end
-
-function Bramka.zajmij(): number?
-	przygotuj()
 	for numer = 1, 2 do
-		if not zajete[numer] then
-			zajete[numer] = true
+		if not brama.zajete[numer] then
+			brama.zajete[numer] = true
 			return numer
 		end
 	end
 	return nil
 end
 
-function Bramka.zwolnij(numer: number)
-	zajete[numer] = nil
+function Bramka.zwolnij(numer: number, nazwaBramki: string?)
+	local brama = bramy[nazwaBramki or WEJSCIE]
+	if brama then
+		brama.zajete[numer] = nil
+	end
 end
 
-function Bramka.otworz(numer: number)
-	ustawPowod(numer, "klient", true)
-	czekaj(numer, 1)
+function Bramka.otworz(numer: number, nazwaBramki: string?)
+	local wybrana = nazwaBramki or WEJSCIE
+	ustawPowod(wybrana, numer, "klient", true)
+	czekaj(wybrana, numer, 1)
 end
 
-function Bramka.zamknij(numer: number)
-	ustawPowod(numer, "klient", false)
-	if not chceOtwarte(numer) then
-		czekaj(numer, 0)
+function Bramka.zamknij(numer: number, nazwaBramki: string?)
+	local wybrana = nazwaBramki or WEJSCIE
+	ustawPowod(wybrana, numer, "klient", false)
+	local brama = bramy[wybrana]
+	if brama and not chceOtwarte(brama, numer) then
+		czekaj(wybrana, numer, 0)
 	end
 end
 
@@ -309,43 +367,51 @@ function Bramka.sledzGracza()
 	end
 	sledzenie = true
 	task.spawn(function()
-		workspace:WaitForChild("MyGym_EntryGate", 8)
-		przygotuj()
+		workspace:WaitForChild(WEJSCIE, 8)
+		workspace:WaitForChild(WYJSCIE, 8)
+		przygotuj(WEJSCIE)
+		przygotuj(WYJSCIE)
 		local gracz = Players.LocalPlayer
-		local aktualny: number? = nil
-		local puszczony = 0
+		local stan: { [string]: { aktualny: number?, puszczony: number } } = {
+			[WEJSCIE] = { aktualny = nil, puszczony = 0 },
+			[WYJSCIE] = { aktualny = nil, puszczony = 0 },
+		}
 		RunService.Heartbeat:Connect(function()
 			local postac = gracz.Character
 			local root = postac and postac:FindFirstChild("HumanoidRootPart")
-			local pas = nil
-			if root and root:IsA("BasePart") then
-				pas = pasDla(root.Position)
-			end
-			if pas == aktualny then
-				return
-			end
-			if aktualny and not pas then
-				local stary = aktualny
-				aktualny = nil
-				puszczony += 1
-				local token = puszczony
-				task.delay(0.4, function()
-					if token == puszczony and aktualny == nil then
-						ustawPowod(stary, "gracz", false)
+			for _, nazwaBramki in { WEJSCIE, WYJSCIE } do
+				local wpis = stan[nazwaBramki]
+				local pas = nil
+				if root and root:IsA("BasePart") then
+					pas = pasDla(nazwaBramki, root.Position)
+				end
+				if pas ~= wpis.aktualny then
+					if wpis.aktualny and not pas then
+						local stary = wpis.aktualny
+						wpis.aktualny = nil
+						wpis.puszczony += 1
+						local token = wpis.puszczony
+						task.delay(0.4, function()
+							if token == wpis.puszczony and wpis.aktualny == nil then
+								ustawPowod(nazwaBramki, stary, "gracz", false)
+							end
+						end)
+					else
+						if wpis.aktualny and pas and wpis.aktualny ~= pas then
+							ustawPowod(nazwaBramki, wpis.aktualny, "gracz", false)
+						end
+						wpis.aktualny = pas
+						wpis.puszczony += 1
+						if pas then
+							ustawPowod(nazwaBramki, pas, "gracz", true)
+						end
 					end
-				end)
-				return
-			end
-			if aktualny and pas and aktualny ~= pas then
-				ustawPowod(aktualny, "gracz", false)
-			end
-			aktualny = pas
-			puszczony += 1
-			if pas then
-				ustawPowod(pas, "gracz", true)
+				end
 			end
 		end)
 	end)
 end
+
+Bramka.WYJSCIE = WYJSCIE
 
 return Bramka

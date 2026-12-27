@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-18. Bramka wyjścia działa tak samo jak wejście, tylko w drugą stronę. Klient przykłada telefon, bramka się otwiera i wypuszcza go. Gracz też przechodzi.
+Nic.
 
 ## Prośby do innych
 
@@ -34,3 +34,4 @@ Ten plik zmienia tylko grupa `cursor`.
 15. Klienci pojawiają się z torbą sportową, pokazują telefon z kodem QR i przechodzą przez bramkę. Bramka otwiera skrzydła i gra dźwięk. Sprawdzone w Studio po Play: torba na plecach, telefon w dłoni, ekran z kodem włączony przy czytniku, skrzydła się otwierają.
 16. Gdy gracz wchodzi na pas bramki, skrzydła otwierają się same i zamykają po przejściu. Dźwięk jest krótszy i cichszy. Sprawdzone w Studio po Play: przy graczu otworzył się tylko jego pas, po odejściu skrzydła się zamknęły, nowy dźwięk się uruchomił. Nie słuchałem go na słuchawkach.
 17. Przy bramce gra krótki dźwięk jak po udanej płatności. Klient podchodzi do czytnika, wyciąga rękę i przykłada telefon. Sprawdzone w Studio po Play: telefon dochodzi do czytnika, potem gra nowy dźwięk i bramka się otwiera. Nie słuchałem dźwięku na słuchawkach.
+18. Bramka wyjścia z napisem EXIT działa tak samo, tylko w drugą stronę. Klient po wejściu podchodzi do czytnika wyjścia, przykłada telefon i wychodzi. Gracz też otwiera tę bramkę, gdy na nią wchodzi. Sprawdzone w Studio po Play.
