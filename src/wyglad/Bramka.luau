@@ -6,19 +6,27 @@ local SoundService = game:GetService("SoundService")
 local Bramka = {}
 
 local DZWIEK = "rbxassetid://135165335432475"
-local WEJSCIE = "MyGym_EntryGate"
-local WYJSCIE = "MyGym_ExitGate_L3"
+local BRAMKI = {
+	"MyGym_EntryGate",
+	"MyGym_ExitGate_L3",
+	"MyGym_EntryGate_L1",
+	"MyGym_ExitGate_L1",
+	"MyGym_EntryGate_L2",
+	"MyGym_ExitGate_L2",
+}
 
 type Skrzydlo = {
 	kat: number,
 	alpha: number,
 	zawias: CFrame,
+	os: Vector3?,
 	czesci: { { part: BasePart, zamkniete: CFrame } },
 }
 
 type Brama = {
 	nazwa: string,
 	skrzydla: { [string]: Skrzydlo },
+	pasy: { [number]: { string } },
 	zajete: { [number]: boolean },
 	powody: { [number]: { [string]: boolean } },
 	generacja: { [number]: number },
@@ -37,6 +45,7 @@ local function nowa(nazwa: string): Brama
 	brama = {
 		nazwa = nazwa,
 		skrzydla = {},
+		pasy = {},
 		zajete = {},
 		powody = { [1] = {}, [2] = {} },
 		generacja = {},
@@ -156,6 +165,7 @@ local function przygotuj(nazwa: string): Model?
 		if zawias:IsA("BasePart") then
 			local nazwaSkrzydla = string.gsub(zawias.Name, "Hinge_", "")
 			local kat = zawias:GetAttribute("OpenAngle")
+			local os = zawias:GetAttribute("Axis")
 			local czesci = {}
 			for _, part in wyglad:GetChildren() do
 				if part:IsA("BasePart") and string.find(part.Name, "_" .. nazwaSkrzydla .. "_", 1, true) then
@@ -167,6 +177,7 @@ local function przygotuj(nazwa: string): Model?
 				kat = if type(kat) == "number" then kat else 90,
 				alpha = 0,
 				zawias = zawias.CFrame,
+				os = if typeof(os) == "Vector3" and os.Magnitude > 0.1 then os.Unit else nil,
 				czesci = czesci,
 			}
 		end
@@ -187,7 +198,19 @@ local function przygotuj(nazwa: string): Model?
 		end
 	end
 
-	brama.gotowa = next(brama.skrzydla) ~= nil
+	if brama.skrzydla.Gate1_A then
+		brama.pasy[1] = { "Gate1_A", "Gate1_B" }
+		brama.pasy[2] = { "Gate2_A", "Gate2_B" }
+	elseif brama.skrzydla.Arm1 then
+		brama.pasy[1] = { "Arm1" }
+		if brama.skrzydla.Arm2 then
+			brama.pasy[2] = { "Arm2" }
+		end
+	elseif brama.skrzydla.Tripod then
+		brama.pasy[1] = { "Tripod" }
+	end
+
+	brama.gotowa = next(brama.pasy) ~= nil
 	return model
 end
 
@@ -196,46 +219,51 @@ local function ustaw(brama: Brama, nazwa: string, alpha: number)
 	if not skrzydlo then
 		return
 	end
-	local obrot = skrzydlo.zawias * CFrame.Angles(0, math.rad(skrzydlo.kat * alpha), 0) * skrzydlo.zawias:Inverse()
+	local obrot
+	if skrzydlo.os then
+		local punkt = skrzydlo.zawias.Position
+		obrot = CFrame.new(punkt) * CFrame.fromAxisAngle(skrzydlo.os, math.rad(skrzydlo.kat * alpha)) * CFrame.new(punkt):Inverse()
+	else
+		obrot = skrzydlo.zawias * CFrame.Angles(0, math.rad(skrzydlo.kat * alpha), 0) * skrzydlo.zawias:Inverse()
+	end
 	for _, item in skrzydlo.czesci do
 		item.part.CFrame = obrot * item.zamkniete
 	end
 	skrzydlo.alpha = alpha
 end
 
-local function nazwy(numer: number): (string, string)
-	if numer == 1 then
-		return "Gate1_A", "Gate1_B"
-	end
-	return "Gate2_A", "Gate2_B"
-end
-
 local function animuj(brama: Brama, numer: number, cel: number)
+	local nazwy = brama.pasy[numer]
+	if not nazwy then
+		return
+	end
 	brama.generacja[numer] = (brama.generacja[numer] or 0) + 1
 	local id = brama.generacja[numer]
-	local a, b = nazwy(numer)
 	task.spawn(function()
-		local lewe = brama.skrzydla[a]
-		local prawe = brama.skrzydla[b]
-		if not (lewe and prawe) then
-			return
+		local starty = {}
+		for _, nazwa in nazwy do
+			local skrzydlo = brama.skrzydla[nazwa]
+			if not skrzydlo then
+				return
+			end
+			starty[nazwa] = skrzydlo.alpha
 		end
-		local startA = lewe.alpha
-		local startB = prawe.alpha
 		for i = 1, 12 do
 			if brama.generacja[numer] ~= id then
 				return
 			end
 			local t = i / 12
-			ustaw(brama, a, startA + (cel - startA) * t)
-			ustaw(brama, b, startB + (cel - startB) * t)
+			for _, nazwa in nazwy do
+				ustaw(brama, nazwa, starty[nazwa] + (cel - starty[nazwa]) * t)
+			end
 			task.wait(0.03)
 		end
 		if brama.generacja[numer] ~= id then
 			return
 		end
-		ustaw(brama, a, cel)
-		ustaw(brama, b, cel)
+		for _, nazwa in nazwy do
+			ustaw(brama, nazwa, cel)
+		end
 	end)
 end
 
@@ -279,10 +307,11 @@ local function czekaj(nazwaBramki: string, numer: number, cel: number)
 	if not brama then
 		return
 	end
-	local a = nazwy(numer)
+	local nazwy = brama.pasy[numer]
+	local a = nazwy and nazwy[1]
 	local start = os.clock()
 	while os.clock() - start < 1.2 do
-		local skrzydlo = brama.skrzydla[a]
+		local skrzydlo = a and brama.skrzydla[a]
 		if skrzydlo and math.abs(skrzydlo.alpha - cel) < 0.02 then
 			return
 		end
@@ -291,7 +320,7 @@ local function czekaj(nazwaBramki: string, numer: number, cel: number)
 end
 
 function Bramka.marker(nazwa: string, nazwaBramki: string?): BasePart?
-	local wybrana = nazwaBramki or WEJSCIE
+	local wybrana = nazwaBramki or BRAMKI[1]
 	local model = przygotuj(wybrana)
 	local markery = model and model:FindFirstChild("NPC_Markers")
 	local marker = markery and markery:FindFirstChild(nazwa)
@@ -308,14 +337,19 @@ local function pasDla(nazwaBramki: string, pozycja: Vector3): number?
 		local scan = Bramka.marker("Lane" .. numer .. "_Scan", nazwaBramki)
 		local wyjscie = Bramka.marker("Lane" .. numer .. "_Exit", nazwaBramki)
 		if scan and wyjscie then
-			local srodekZ = (scan.Position.Z + wyjscie.Position.Z) / 2
-			local odlegloscZ = math.abs(pozycja.Z - srodekZ)
-			local minX = math.min(scan.Position.X, wyjscie.Position.X) - 4
-			local maxX = math.max(scan.Position.X, wyjscie.Position.X) + 3
-			if odlegloscZ < 2.5 and pozycja.X >= minX and pozycja.X <= maxX then
-				if odlegloscZ < najblizej then
-					najblizej = odlegloscZ
-					najlepszy = numer
+			local wzdluz = wyjscie.Position - scan.Position
+			wzdluz = Vector3.new(wzdluz.X, 0, wzdluz.Z)
+			local dlugosc = wzdluz.Magnitude
+			if dlugosc > 0.1 then
+				local kierunek = wzdluz.Unit
+				local odScan = Vector3.new(pozycja.X - scan.Position.X, 0, pozycja.Z - scan.Position.Z)
+				local poOsi = odScan:Dot(kierunek)
+				local bok = (odScan - kierunek * poOsi).Magnitude
+				if bok < 2.3 and poOsi >= -4 and poOsi <= dlugosc + 3 then
+					if bok < najblizej then
+						najblizej = bok
+						najlepszy = numer
+					end
 				end
 			end
 		end
@@ -324,14 +358,14 @@ local function pasDla(nazwaBramki: string, pozycja: Vector3): number?
 end
 
 function Bramka.zajmij(nazwaBramki: string?): number?
-	local wybrana = nazwaBramki or WEJSCIE
+	local wybrana = nazwaBramki or BRAMKI[1]
 	przygotuj(wybrana)
 	local brama = bramy[wybrana]
 	if not brama then
 		return nil
 	end
 	for numer = 1, 2 do
-		if not brama.zajete[numer] then
+		if brama.pasy[numer] and not brama.zajete[numer] then
 			brama.zajete[numer] = true
 			return numer
 		end
@@ -340,20 +374,20 @@ function Bramka.zajmij(nazwaBramki: string?): number?
 end
 
 function Bramka.zwolnij(numer: number, nazwaBramki: string?)
-	local brama = bramy[nazwaBramki or WEJSCIE]
+	local brama = bramy[nazwaBramki or BRAMKI[1]]
 	if brama then
 		brama.zajete[numer] = nil
 	end
 end
 
 function Bramka.otworz(numer: number, nazwaBramki: string?)
-	local wybrana = nazwaBramki or WEJSCIE
+	local wybrana = nazwaBramki or BRAMKI[1]
 	ustawPowod(wybrana, numer, "klient", true)
 	czekaj(wybrana, numer, 1)
 end
 
 function Bramka.zamknij(numer: number, nazwaBramki: string?)
-	local wybrana = nazwaBramki or WEJSCIE
+	local wybrana = nazwaBramki or BRAMKI[1]
 	ustawPowod(wybrana, numer, "klient", false)
 	local brama = bramy[wybrana]
 	if brama and not chceOtwarte(brama, numer) then
@@ -367,19 +401,19 @@ function Bramka.sledzGracza()
 	end
 	sledzenie = true
 	task.spawn(function()
-		workspace:WaitForChild(WEJSCIE, 8)
-		workspace:WaitForChild(WYJSCIE, 8)
-		przygotuj(WEJSCIE)
-		przygotuj(WYJSCIE)
+		for _, nazwaBramki in BRAMKI do
+			workspace:WaitForChild(nazwaBramki, 8)
+			przygotuj(nazwaBramki)
+		end
 		local gracz = Players.LocalPlayer
-		local stan: { [string]: { aktualny: number?, puszczony: number } } = {
-			[WEJSCIE] = { aktualny = nil, puszczony = 0 },
-			[WYJSCIE] = { aktualny = nil, puszczony = 0 },
-		}
+		local stan: { [string]: { aktualny: number?, puszczony: number } } = {}
+		for _, nazwaBramki in BRAMKI do
+			stan[nazwaBramki] = { aktualny = nil, puszczony = 0 }
+		end
 		RunService.Heartbeat:Connect(function()
 			local postac = gracz.Character
 			local root = postac and postac:FindFirstChild("HumanoidRootPart")
-			for _, nazwaBramki in { WEJSCIE, WYJSCIE } do
+			for _, nazwaBramki in BRAMKI do
 				local wpis = stan[nazwaBramki]
 				local pas = nil
 				if root and root:IsA("BasePart") then
@@ -411,7 +445,5 @@ function Bramka.sledzGracza()
 		end)
 	end)
 end
-
-Bramka.WYJSCIE = WYJSCIE
 
 return Bramka

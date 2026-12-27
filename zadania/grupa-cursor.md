@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-19. Bramki z napisem IN i OUT dostają to samo co szklane: klient przykłada telefon, bramka się otwiera, wyjście jest w drugą stronę. Gracz też przechodzi.
+
 
 ## Prośby do innych
 
@@ -35,3 +35,4 @@ Ten plik zmienia tylko grupa `cursor`.
 16. Gdy gracz wchodzi na pas bramki, skrzydła otwierają się same i zamykają po przejściu. Dźwięk jest krótszy i cichszy. Sprawdzone w Studio po Play: przy graczu otworzył się tylko jego pas, po odejściu skrzydła się zamknęły, nowy dźwięk się uruchomił. Nie słuchałem go na słuchawkach.
 17. Przy bramce gra krótki dźwięk jak po udanej płatności. Klient podchodzi do czytnika, wyciąga rękę i przykłada telefon. Sprawdzone w Studio po Play: telefon dochodzi do czytnika, potem gra nowy dźwięk i bramka się otwiera. Nie słuchałem dźwięku na słuchawkach.
 18. Bramka wyjścia z napisem EXIT działa tak samo, tylko w drugą stronę. Klient po wejściu podchodzi do czytnika wyjścia, przykłada telefon i wychodzi. Gracz też otwiera tę bramkę, gdy na nią wchodzi. Sprawdzone w Studio po Play.
+19. Bramki z napisem IN i OUT działają tak samo jak szklane. Klient przykłada telefon, bramka się otwiera i zamyka, wyjście jest w drugą stronę. Gracz też otwiera pas, na który wchodzi. Sprawdzone w Studio po Play: kołowrotek i skrzydła IN oraz OUT się otwierają, klienci przechodzą, szklane bramki dalej działają. Późniejsze zrzuty z Play wyszły czarne, więc otwarcie sprawdziłem też po położeniu części.

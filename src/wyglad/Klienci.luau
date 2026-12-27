@@ -8,6 +8,11 @@ local Klienci = {}
 
 local CHOD = "rbxassetid://507777826"
 local STOJ = "rbxassetid://507766388"
+local PARY = {
+	{ "MyGym_EntryGate", "MyGym_ExitGate_L3" },
+	{ "MyGym_EntryGate_L1", "MyGym_ExitGate_L1" },
+	{ "MyGym_EntryGate_L2", "MyGym_ExitGate_L2" },
+}
 
 local function graj(humanoid: Humanoid, id: string, petla: boolean): AnimationTrack?
 	local animator = humanoid:FindFirstChildOfClass("Animator")
@@ -66,21 +71,21 @@ local function wzory(): { Model }
 	return lista
 end
 
-local function przeprowadz(numerKolejny: number)
+local function przeprowadz(numerKolejny: number, bramaWejscia: string, bramaWyjscia: string)
 	local lista = wzory()
 	if #lista == 0 then
 		return
 	end
-	local pas = Bramka.zajmij()
+	local pas = Bramka.zajmij(bramaWejscia)
 	if not pas then
 		return
 	end
 
-	local scan = Bramka.marker("Lane" .. pas .. "_Scan")
-	local przez = Bramka.marker("Lane" .. pas .. "_Through")
-	local wyjscie = Bramka.marker("Lane" .. pas .. "_Exit")
+	local scan = Bramka.marker("Lane" .. pas .. "_Scan", bramaWejscia)
+	local przez = Bramka.marker("Lane" .. pas .. "_Through", bramaWejscia)
+	local wyjscie = Bramka.marker("Lane" .. pas .. "_Exit", bramaWejscia)
 	if not (scan and przez and wyjscie) then
-		Bramka.zwolnij(pas)
+		Bramka.zwolnij(pas, bramaWejscia)
 		return
 	end
 
@@ -91,7 +96,7 @@ local function przeprowadz(numerKolejny: number)
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not (humanoid and root and root:IsA("BasePart")) then
 		model:Destroy()
-		Bramka.zwolnij(pas)
+		Bramka.zwolnij(pas, bramaWejscia)
 		return
 	end
 
@@ -128,7 +133,7 @@ local function przeprowadz(numerKolejny: number)
 	dojdz(humanoid, scan.Position + Vector3.new(0, 3, 0))
 
 	graj(humanoid, STOJ, true)
-	local czytnik = Bramka.marker("Reader_" .. pas)
+	local czytnik = Bramka.marker("Reader_" .. pas, bramaWejscia)
 	if czytnik then
 		local odCzytnika = scan.Position - czytnik.Position
 		odCzytnika = Vector3.new(odCzytnika.X, 0, odCzytnika.Z)
@@ -148,17 +153,16 @@ local function przeprowadz(numerKolejny: number)
 		task.wait(1.1)
 	end
 
-	Bramka.otworz(pas)
+	Bramka.otworz(pas, bramaWejscia)
 	Ekwipunek.pokazTelefon(model, false)
 	graj(humanoid, CHOD, true)
 	dojdz(humanoid, przez.Position + Vector3.new(0, 3, 0))
 	dojdz(humanoid, wyjscie.Position + Vector3.new(0, 3, 0))
 	dojdz(humanoid, wyjscie.Position - kierunek * 8 + Vector3.new(0, 3, 0))
 
-	Bramka.zamknij(pas)
-	Bramka.zwolnij(pas)
+	Bramka.zamknij(pas, bramaWejscia)
+	Bramka.zwolnij(pas, bramaWejscia)
 
-	local bramaWyjscia = Bramka.WYJSCIE
 	local pasWyjscia = nil
 	local czekanie = os.clock()
 	while model.Parent and os.clock() - czekanie < 8 do
@@ -228,16 +232,21 @@ end
 function Klienci.start()
 	task.spawn(function()
 		local folder = ReplicatedStorage:WaitForChild("Ludzie", 8)
-		local bramka = workspace:WaitForChild("MyGym_EntryGate", 8)
-		local wyjscie = workspace:WaitForChild("MyGym_ExitGate_L3", 8)
-		if not (folder and bramka and wyjscie) then
+		local wszystkie = folder ~= nil
+		for _, para in PARY do
+			if not (workspace:WaitForChild(para[1], 8) and workspace:WaitForChild(para[2], 8)) then
+				wszystkie = false
+			end
+		end
+		if not wszystkie then
 			warn("Brak modeli ludzi albo bramki, klienci się nie pojawią.")
 			return
 		end
 		local numer = 0
 		while true do
 			numer += 1
-			task.spawn(przeprowadz, numer)
+			local para = PARY[(numer - 1) % #PARY + 1]
+			task.spawn(przeprowadz, numer, para[1], para[2])
 			task.wait(7)
 		end
 	end)
