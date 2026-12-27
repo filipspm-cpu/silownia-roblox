@@ -11,7 +11,7 @@ Ten plik zmienia tylko grupa `cursor`.
 25. Natalkę (`NPC_Anime`) da się zakuć i odkuć kajdankami jak przy aresztowaniu, pod przyszłego policjanta. Tylko wygląd u gracza. Sprawdzone w Play: przycisk Cuff/Uncuff, kajdanki na nadgarstkach. Kajdanki przebudowane (obręcze, zawiasy, zamki, ogniwa), ręce z przodu; nowy wygląd sprawdzony na nieruchomym podglądzie. Nie sprawdzono: nowe kajdanki po kliknięciu Cuff w Play, telefon. Po odkuciu lecą serduszka.
 26. Natalka ma krótkie dźwięki przy rozmowie i brzęk kajdanek (tabela `DZWIEKI` w `NpcAnime.luau`). Dźwięki wczytują się w grze; w menu po kliknięciu jeszcze nie sprawdzone.
 27. Natalka chodzi za graczem po jego śladach (przycisk Follow me / Stay here). Ruch widzi tylko ten gracz. Sprawdzone w Play na kopii: idzie, zatrzymuje się i rusza dalej. Nie sprawdzono: przycisk w menu, schody, chodzenie w kajdankach, telefon.
-28. Druga postać w stylu anime, inna niż Natalka, stoi obok niej.
+28. Druga postać w stylu anime, inna niż Natalka, stoi obok niej. Zrobione: model `Yuki` w grze w Studio (nie ma go w plikach), ruch w `NpcAnime.luau`. Model Natalki nazywa się teraz `Natalka`, nie `NPC_Anime`. Sprawdzone w Play: stanie i machanie obu, podpowiedź rozmowy u Natalki. Yuki nie ma menu.
 
 ## Prośby do innych
 

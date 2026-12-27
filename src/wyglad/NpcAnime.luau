@@ -1,4 +1,4 @@
--- Natalka, dziewczyna w stylu anime. Model NPC_Anime stoi w grze w Studio, tu jest jej ruch i menu rozmowy.
+-- Dziewczyny w stylu anime: Natalka (ruch i menu rozmowy) i Yuki (na razie sam ruch). Ich modele stoją w grze w Studio.
 -- Wszystko jest tylko na niby u gracza: nie rusza pieniędzy ani stanu gry.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -6,7 +6,8 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
-local MODEL = "NPC_Anime"
+local MODEL = "Natalka"
+local BEZ_MENU = { "Yuki" } -- modele, które tylko stoją i machają
 local IMIE = "Natalka"
 local CO_ILE_MACHA = NumberRange.new(8, 15) -- sekundy
 local ZASIEG = 16 -- dalej menu samo się zamyka
@@ -679,9 +680,9 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 	end)
 end
 
-function NpcAnime.start()
+local function ozyw(nazwaModelu: string, zMenu: boolean)
 	task.spawn(function()
-		local model = Workspace:WaitForChild(MODEL, 30)
+		local model = Workspace:WaitForChild(nazwaModelu, 30)
 		local humanoid = model and model:WaitForChild("Humanoid", 30)
 		local animator = humanoid and humanoid:WaitForChild("Animator", 30)
 		local root = model and model:WaitForChild("HumanoidRootPart", 30)
@@ -722,16 +723,26 @@ function NpcAnime.start()
 				end)
 			end
 		end
-		local spacer = chodzenie(model, humanoid, root, sciezki.chod)
-		menu(model, root, graj, stopRuch, spacer)
+		local spacer: Chodzenie? = nil
+		if zMenu then
+			spacer = chodzenie(model, humanoid, root, sciezki.chod)
+			menu(model, root, graj, stopRuch, spacer)
+		end
 
 		while model.Parent do
 			task.wait(los:NextNumber(CO_ILE_MACHA.Min, CO_ILE_MACHA.Max))
-			if not spacer.idzie() and not model:FindFirstChild("Kajdanki") and not (teraz and teraz.IsPlaying) then
+			if not (spacer and spacer.idzie()) and not model:FindFirstChild("Kajdanki") and not (teraz and teraz.IsPlaying) then
 				graj("machanie")
 			end
 		end
 	end)
+end
+
+function NpcAnime.start()
+	ozyw(MODEL, true)
+	for _, nazwa in BEZ_MENU do
+		ozyw(nazwa, false)
+	end
 end
 
 return NpcAnime
