@@ -29,10 +29,10 @@ local DZWIEKI = {
 	jej = "rbxassetid://73662226443282",
 	nya = "rbxassetid://137965684634919",
 	uwu = "rbxassetid://139219844119994",
-	ojej = "rbxassetid://133468913802228",
+	ojej = "rbxassetid://85115672249239",
 	kajdanki = "rbxassetid://9114764435",
 }
-local GLOSNOSC = { czesc = 0.4, chichot = 2.5, jej = 0.6, nya = 0.9, uwu = 0.7, ojej = 0.35, kajdanki = 2 }
+local GLOSNOSC = { czesc = 0.4, chichot = 2.5, jej = 0.6, nya = 0.9, uwu = 0.7, ojej = 0.6, kajdanki = 2 }
 local ZARTY = {
 	"Why did the dumbbell go to school? It wanted to be a smartbell!",
 	"I told my muscles a joke. They cracked up!",
