@@ -1,4 +1,4 @@
--- Mimi, dziewczyna w stylu anime. Model NPC_Anime stoi w grze w Studio, tu jest jej ruch i menu rozmowy.
+-- Natalka, dziewczyna w stylu anime. Model NPC_Anime stoi w grze w Studio, tu jest jej ruch i menu rozmowy.
 -- Wszystko jest tylko na niby u gracza: nie rusza pieniędzy ani stanu gry.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -6,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local MODEL = "NPC_Anime"
-local IMIE = "Mimi"
+local IMIE = "Natalka"
 local CO_ILE_MACHA = NumberRange.new(8, 15) -- sekundy
 local ZASIEG = 16 -- dalej menu samo się zamyka
 local TLO, KARTA = Color3.fromRGB(14, 20, 36), Color3.fromRGB(30, 40, 64)
