@@ -32,7 +32,7 @@ local DZWIEKI = {
 	ojej = "rbxassetid://133468913802228",
 	kajdanki = "rbxassetid://9114764435",
 }
-local GLOSNOSC = 0.6
+local GLOSNOSC = { czesc = 0.4, chichot = 2.5, jej = 0.6, nya = 0.9, uwu = 0.7, ojej = 0.35, kajdanki = 2 }
 local ZARTY = {
 	"Why did the dumbbell go to school? It wanted to be a smartbell!",
 	"I told my muscles a joke. They cracked up!",
@@ -345,7 +345,7 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 		local d = Instance.new("Sound")
 		d.Name = "Glos_" .. nazwa
 		d.SoundId = id
-		d.Volume = GLOSNOSC
+		d.Volume = GLOSNOSC[nazwa] or 0.6
 		d.RollOffMinDistance, d.RollOffMaxDistance = 10, 60
 		d.Parent = root
 		dzwieki[nazwa] = d
