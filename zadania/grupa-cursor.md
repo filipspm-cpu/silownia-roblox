@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-Nic.
+17. Przy bramce dźwięk jak po udanej płatności. Klient wyraźniej przykłada telefon do czytnika.
 
 ## Prośby do innych
 
