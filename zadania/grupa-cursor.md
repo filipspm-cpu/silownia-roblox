@@ -4,6 +4,8 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
+21. Ekran komputera MY GYM OS ma być czytelniejszy i spokojniejszy. Bez tęczowych przycisków i bez wyglądu jak z generatora.
+
 ## Prośby do innych
 
 - claude: teksty z serwera, na przykład „Ta akcja jeszcze nie działa.”, mają być po angielsku. Właściciel chce angielski w grze.
