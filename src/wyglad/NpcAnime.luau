@@ -118,7 +118,8 @@ local function koktajl(model: Instance)
 	Debris:AddItem(zbior, 10)
 end
 
-local STAL, CIEMNY = Color3.fromRGB(176, 180, 188), Color3.fromRGB(88, 92, 102)
+local STAL, JASNA_STAL = Color3.fromRGB(168, 174, 184), Color3.fromRGB(214, 219, 227)
+local CIEMNY, CZARNY = Color3.fromRGB(96, 101, 112), Color3.fromRGB(18, 18, 22)
 
 local function staw(model: Instance, nazwa: string, zlacze: string): any
 	local c = model:FindFirstChild(nazwa)
@@ -126,59 +127,66 @@ local function staw(model: Instance, nazwa: string, zlacze: string): any
 	return if j and (j:IsA("Motor6D") or j:IsA("AnimationConstraint")) then j else nil
 end
 
--- Ręce z przodu, nadgarstki razem, jak przy zwykłym aresztowaniu.
+-- Ręce z przodu, nadgarstki obok siebie. Prawa strona to lustrzane odbicie lewej.
+local BARK, LOKIEC = Vector3.new(23.3, -24.2, 23.8), 36.9 -- stopnie
+
+local function katy(v: Vector3): CFrame
+	return CFrame.Angles(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
+end
+
 local POZA_KAJDANKI = {
-	{ "LeftUpperArm", "LeftShoulder", CFrame.Angles(math.rad(-90), math.rad(120), math.rad(80)) },
-	{ "RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(-90), math.rad(-120), math.rad(-80)) },
-	{ "LeftLowerArm", "LeftElbow", CFrame.Angles(math.rad(-90), 0, math.rad(20)) },
-	{ "RightLowerArm", "RightElbow", CFrame.Angles(math.rad(-90), 0, math.rad(-20)) },
+	{ "LeftUpperArm", "LeftShoulder", katy(BARK) },
+	{ "RightUpperArm", "RightShoulder", katy(Vector3.new(BARK.X, -BARK.Y, -BARK.Z)) },
+	{ "LeftLowerArm", "LeftElbow", CFrame.Angles(math.rad(LOKIEC), 0, 0) },
+	{ "RightLowerArm", "RightElbow", CFrame.Angles(math.rad(LOKIEC), 0, 0) },
+	{ "LeftHand", "LeftWrist", CFrame.identity },
+	{ "RightHand", "RightWrist", CFrame.identity },
 }
 
-local function obracz(reka: BasePart, rodzic: Instance): Attachment
+local function metal(rodzic: Instance, doCzego: BasePart, rozmiar: Vector3, cf: CFrame, kolor: Color3, ksztalt: Enum.PartType?)
 	local p = Instance.new("Part")
-	p.Name = "Obracz"
-	p.Shape = Enum.PartType.Cylinder
-	p.Size = Vector3.new(0.12, 0.38, 0.38)
-	p.Color = STAL
+	p.Shape = ksztalt or Enum.PartType.Block
+	p.Size = rozmiar
+	p.CFrame = cf
+	p.Color = kolor
 	p.Material = Enum.Material.Metal
+	p.Reflectance = 0.15
+	p.CastShadow = false
 	p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
-	p.CFrame = reka.CFrame * CFrame.new(0, -0.12, 0) * CFrame.Angles(0, 0, math.rad(90))
 	local w = Instance.new("WeldConstraint")
-	w.Part0, w.Part1 = reka, p
+	w.Part0, w.Part1 = doCzego, p
 	w.Parent = p
 	p.Parent = rodzic
-	local a = Instance.new("Attachment")
-	a.Name = "Lancuch"
-	a.Parent = p
-	return a
+end
+
+-- Owal z krótkich odcinków w płaszczyźnie XZ. Służy do obręczy i do ogniw łańcucha.
+local function owal(rodzic: Instance, doCzego: BasePart, cf: CFrame, rx: number, rz: number, wys: number, grub: number, ile: number, kolor: Color3)
+	for i = 1, ile do
+		local a, b = (i - 1) / ile * math.pi * 2, i / ile * math.pi * 2
+		local p = Vector3.new(math.cos(a) * rx, 0, math.sin(a) * rz)
+		local q = Vector3.new(math.cos(b) * rx, 0, math.sin(b) * rz)
+		metal(rodzic, doCzego, Vector3.new(grub, wys, (q - p).Magnitude + grub * 0.5), cf * CFrame.lookAt((p + q) / 2, q), kolor)
+	end
+end
+
+local PROMIEN = 0.31
+
+-- Jedna obręcz. cf to środek nadgarstka: Y wzdłuż ręki, X w stronę drugiej ręki.
+local function obracz(rodzic: Instance, reka: BasePart, cf: CFrame, strona: number)
+	owal(rodzic, reka, cf, PROMIEN, PROMIEN, 0.1, 0.045, 24, STAL)
+	for _, s in { -1, 1 } do
+		owal(rodzic, reka, cf * CFrame.new(0, s * 0.055, 0), PROMIEN + 0.012, PROMIEN + 0.012, 0.025, 0.06, 24, JASNA_STAL)
+	end
+	-- zawias po zewnętrznej stronie
+	metal(rodzic, reka, Vector3.new(0.17, 0.08, 0.08), cf * CFrame.new(-PROMIEN - 0.03, 0, 0) * CFrame.Angles(0, 0, math.rad(90)), CIEMNY, Enum.PartType.Cylinder)
+	-- zamek z dziurką na klucz, od strony łańcucha i widoczny z przodu
+	local zamek = cf * CFrame.Angles(0, math.rad(50) * strona, 0) * CFrame.new(PROMIEN + 0.03, 0, 0)
+	metal(rodzic, reka, Vector3.new(0.1, 0.18, 0.2), zamek, STAL)
+	metal(rodzic, reka, Vector3.new(0.012, 0.055, 0.055), zamek * CFrame.new(0.051, 0.02, 0), CZARNY, Enum.PartType.Cylinder)
+	metal(rodzic, reka, Vector3.new(0.012, 0.06, 0.022), zamek * CFrame.new(0.051, -0.02, 0), CZARNY)
 end
 
 local function zalozKajdanki(model: Instance): (Model, RBXScriptConnection)
-	local lewa = model:FindFirstChild("LeftHand") :: BasePart
-	local prawa = model:FindFirstChild("RightHand") :: BasePart
-	local zbior = Instance.new("Model")
-	zbior.Name = "Kajdanki"
-	local a0, a1 = obracz(lewa, zbior), obracz(prawa, zbior)
-	local lancuch = Instance.new("Beam")
-	lancuch.Attachment0, lancuch.Attachment1 = a0, a1
-	lancuch.Color = ColorSequence.new(CIEMNY)
-	lancuch.Width0, lancuch.Width1 = 0.07, 0.07
-	lancuch.FaceCamera = true
-	lancuch.LightEmission = 0
-	lancuch.Parent = zbior
-	local zamek = Instance.new("Part")
-	zamek.Name = "Zamek"
-	zamek.Size = Vector3.new(0.18, 0.22, 0.14)
-	zamek.Color = CIEMNY
-	zamek.Material = Enum.Material.Metal
-	zamek.CanCollide, zamek.CanTouch, zamek.CanQuery, zamek.Massless = false, false, false, true
-	zamek.CFrame = lewa.CFrame * CFrame.new(0, -0.12, 0.16)
-	local wz = Instance.new("WeldConstraint")
-	wz.Part0, wz.Part1 = lewa, zamek
-	wz.Parent = zamek
-	zamek.Parent = zbior
-	zbior.Parent = model
-
 	local stawy = {}
 	for _, e in POZA_KAJDANKI do
 		local j = staw(model, e[1], e[2])
@@ -189,6 +197,42 @@ local function zalozKajdanki(model: Instance): (Model, RBXScriptConnection)
 	local poza = RunService.PreSimulation:Connect(function()
 		for _, s in stawy do
 			s.m.Transform = s.cf
+		end
+	end)
+	local zbior = Instance.new("Model")
+	zbior.Name = "Kajdanki"
+	zbior.Parent = model
+
+	task.spawn(function()
+		-- najpierw ręce muszą się ułożyć, dopiero wtedy wiadomo, gdzie dać łańcuch
+		for _ = 1, 3 do
+			RunService.PostSimulation:Wait()
+		end
+		local lewa, prawa = model:FindFirstChild("LeftHand"), model:FindFirstChild("RightHand")
+		if not zbior.Parent or not lewa or not prawa then
+			return
+		end
+		local function nadgarstek(reka: BasePart, druga: BasePart): CFrame
+			local os = reka.CFrame.UpVector
+			local srodek = reka.Position + os * reka.Size.Y * 0.42
+			local bok = druga.Position + druga.CFrame.UpVector * druga.Size.Y * 0.42 - srodek
+			bok = (bok - os * bok:Dot(os)).Unit
+			return CFrame.fromMatrix(srodek, bok, os)
+		end
+		local cl, cp = nadgarstek(lewa, prawa), nadgarstek(prawa, lewa)
+		obracz(zbior, lewa, cl, 1)
+		obracz(zbior, prawa, cp, -1)
+
+		-- ogniwa na zmianę płasko i na sztorc
+		local a = (cl * CFrame.new(PROMIEN + 0.02, 0, 0)).Position
+		local b = (cp * CFrame.new(PROMIEN + 0.02, 0, 0)).Position
+		local dl = (b - a).Magnitude
+		local ile = math.max(3, math.round(dl / 0.1))
+		local krok = dl / ile
+		local tor = CFrame.lookAt(a, b, model:GetPivot().UpVector)
+		for i = 1, ile do
+			local cf = tor * CFrame.new(0, 0, -(i - 0.5) * krok) * CFrame.Angles(0, 0, if i % 2 == 0 then math.rad(90) else 0)
+			owal(zbior, lewa, cf, 0.042, krok * 0.5 + 0.03, 0.024, 0.024, 10, JASNA_STAL)
 		end
 	end)
 	return zbior, poza
