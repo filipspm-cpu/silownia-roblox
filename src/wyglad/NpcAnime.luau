@@ -91,6 +91,40 @@ local function konfetti(glowa: BasePart)
 	Debris:AddItem(punkt, 3)
 end
 
+-- Serduszka z radości: lecą w górę, kołyszą się i znikają.
+local function serduszka(glowa: BasePart)
+	for i = 1, 12 do
+		task.delay((i - 1) * 0.12, function()
+			local b = Instance.new("BillboardGui")
+			b.Name = "Serduszko"
+			b.Size = UDim2.fromScale(0.1, 0.1)
+			b.LightInfluence = 0
+			b.Adornee = glowa
+			local x, z = los:NextNumber(-1.3, 1.3), los:NextNumber(-0.6, 0.6)
+			b.StudsOffsetWorldSpace = Vector3.new(x, 0.2, z)
+			local t = Instance.new("TextLabel")
+			t.BackgroundTransparency = 1
+			t.Size = UDim2.fromScale(1, 1)
+			t.Text = "♥"
+			t.TextScaled = true
+			t.TextColor3 = if i % 2 == 0 then ROZ else Color3.fromRGB(255, 84, 112)
+			t.Rotation = los:NextInteger(-20, 20)
+			t.Parent = b
+			b.Parent = glowa
+
+			local czas = los:NextNumber(1.6, 2.3)
+			local r = los:NextNumber(0.5, 0.85)
+			TweenService:Create(b, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromScale(r, r) }):Play()
+			TweenService:Create(b, TweenInfo.new(czas, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				StudsOffsetWorldSpace = Vector3.new(x + los:NextNumber(-0.5, 0.5), los:NextNumber(3, 4.2), z),
+			}):Play()
+			TweenService:Create(t, TweenInfo.new(0.5), { Rotation = -t.Rotation }):Play()
+			TweenService:Create(t, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, czas - 0.6), { TextTransparency = 1 }):Play()
+			Debris:AddItem(b, czas + 0.1)
+		end)
+	end
+end
+
 local function koktajl(model: Instance)
 	local reka = model:FindFirstChild("RightHand")
 	if not reka or not reka:IsA("BasePart") or model:FindFirstChild("Koktajl") then
@@ -441,6 +475,10 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 			{ if zakuta then "Uncuff" else "Cuff", function()
 				if zakuta then
 					odkuj()
+					local glowa = model:FindFirstChild("Head")
+					if glowa and glowa:IsA("BasePart") then
+						serduszka(glowa)
+					end
 					powiedz("Phew! Thanks. I'll wait for the officer next time!")
 					graj("machanie")
 				else
