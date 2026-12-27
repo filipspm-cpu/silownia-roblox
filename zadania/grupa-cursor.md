@@ -12,6 +12,7 @@ Ten plik zmienia tylko grupa `cursor`.
 26. Natalka ma krótkie dźwięki przy rozmowie i brzęk kajdanek (tabela `DZWIEKI` w `NpcAnime.luau`). Dźwięki wczytują się w grze; w menu po kliknięciu jeszcze nie sprawdzone.
 27. Natalka chodzi za graczem po jego śladach (przycisk Follow me / Stay here). Ruch widzi tylko ten gracz. Sprawdzone w Play na kopii: idzie, zatrzymuje się i rusza dalej. Nie sprawdzono: przycisk w menu, schody, chodzenie w kajdankach, telefon.
 28. Druga postać w stylu anime, inna niż Natalka, stoi obok niej. Zrobione: model `Yuki` w grze w Studio (nie ma go w plikach), ruch w `NpcAnime.luau`. Model Natalki nazywa się teraz `Natalka`, nie `NPC_Anime`. Sprawdzone w Play: stanie i machanie obu, podpowiedź rozmowy u Natalki. Yuki nie ma menu.
+29. Trzecia postać w stylu anime: luźny, biało-czarny strój.
 
 ## Prośby do innych
 
