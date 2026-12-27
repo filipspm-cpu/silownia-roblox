@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-Nic.
+19. Bramki z napisem IN i OUT dostają to samo co szklane: klient przykłada telefon, bramka się otwiera, wyjście jest w drugą stronę. Gracz też przechodzi.
 
 ## Prośby do innych
 
