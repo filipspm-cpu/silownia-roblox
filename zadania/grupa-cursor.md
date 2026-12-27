@@ -4,6 +4,8 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
+20. Bramki wyjścia otwierają się tylko od strony wyjścia. Od strony wejścia zostają zamknięte.
+
 
 
 ## Prośby do innych
