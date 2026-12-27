@@ -15,6 +15,7 @@ local ROZ, BIALY = Color3.fromRGB(240, 120, 170), Color3.fromRGB(242, 244, 247)
 
 local RUCHY = {
 	stanie = "rbxassetid://941003647",
+	chod = "rbxassetid://507767714",
 	machanie = "rbxassetid://507770239",
 	smiech = "rbxassetid://507770818",
 	doping = "rbxassetid://507770677",
@@ -283,7 +284,109 @@ local function zalozKajdanki(model: Instance): (Model, RBXScriptConnection)
 	return zbior, poza
 end
 
-local function menu(model: Instance, root: BasePart, graj: (string, number?) -> (), stopRuch: () -> ())
+-- Chodzenie za graczem. Idzie po jego śladach, więc nie wchodzi w ściany i trafia w drzwi i na schody.
+-- Rusza się tylko u tego gracza, który ją zawołał.
+local ODSTEP_STOP, ODSTEP_START, ZA_DALEKO = 5, 7, 80
+
+type Chodzenie = { ustaw: (boolean) -> (), idzie: () -> boolean }
+
+local function chodzenie(model: Instance, humanoid: Humanoid, root: BasePart, chod: AnimationTrack): Chodzenie
+	local wzrost = Vector3.new(0, root.Size.Y / 2 + humanoid.HipHeight, 0)
+	local slad: { Vector3 } = {}
+	local wRuchu = false
+	local polaczenie: RBXScriptConnection? = nil
+
+	local function stoj()
+		if wRuchu then
+			wRuchu = false
+			chod:Stop(0.2)
+		end
+	end
+
+	local function krok(dt: number)
+		local postac = Players.LocalPlayer.Character
+		local h = postac and postac:FindFirstChildOfClass("Humanoid")
+		local r = postac and postac:FindFirstChild("HumanoidRootPart")
+		if not h or not r or not r:IsA("BasePart") or h.Health <= 0 then
+			stoj()
+			return
+		end
+		local cel = r.Position - Vector3.new(0, r.Size.Y / 2 + h.HipHeight, 0)
+		local naZiemi = h.FloorMaterial ~= Enum.Material.Air and not h.Sit
+		local moje = root.Position - wzrost
+
+		-- gracz się przeniósł, na przykład po odrodzeniu
+		if (cel - moje).Magnitude > ZA_DALEKO then
+			if naZiemi then
+				table.clear(slad)
+				stoj()
+				root.CFrame = CFrame.new(cel + wzrost) * r.CFrame.Rotation * CFrame.new(0, 0, 3)
+			end
+			return
+		end
+
+		if naZiemi and (cel - (slad[#slad] or moje)).Magnitude > 1 then
+			table.insert(slad, cel)
+		end
+
+		local odleglosc = (cel - moje).Magnitude
+		if odleglosc < ODSTEP_STOP or #slad == 0 then
+			stoj()
+			if #slad > 10 then
+				table.clear(slad) -- gracz kręci się obok, nie ma po co powtarzać kółek
+			end
+		elseif not wRuchu and odleglosc > ODSTEP_START then
+			wRuchu = true
+			chod:Play(0.2)
+		end
+
+		local patrz = cel - moje
+		if wRuchu then
+			local v = math.clamp(odleglosc * 1.8, 8, math.max(h.WalkSpeed * 1.25, 18))
+			chod:AdjustSpeed(v / 16)
+			local ile = v * dt
+			while ile > 0 and slad[1] do
+				local d = slad[1] - moje
+				if d.Magnitude > 0.05 then
+					patrz = d
+				end
+				if d.Magnitude <= ile then
+					ile -= d.Magnitude
+					moje = slad[1]
+					table.remove(slad, 1)
+				else
+					moje += d.Unit * ile
+					ile = 0
+				end
+			end
+		end
+		patrz = Vector3.new(patrz.X, 0, patrz.Z)
+		local obrot = root.CFrame.Rotation
+		if patrz.Magnitude > 0.05 then
+			obrot = obrot:Lerp(CFrame.lookAt(Vector3.zero, patrz), 1 - math.exp(-10 * dt))
+		end
+		root.CFrame = CFrame.new(moje + wzrost) * obrot
+	end
+
+	return {
+		idzie = function()
+			return polaczenie ~= nil
+		end,
+		ustaw = function(tak: boolean)
+			if polaczenie then
+				polaczenie:Disconnect()
+				polaczenie = nil
+			end
+			table.clear(slad)
+			stoj()
+			if tak then
+				polaczenie = RunService.Heartbeat:Connect(krok)
+			end
+		end,
+	}
+end
+
+local function menu(model: Instance, root: BasePart, graj: (string, number?) -> (), stopRuch: () -> (), spacer: Chodzenie)
 	local gracz = Players.LocalPlayer
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ObjectText = IMIE
@@ -506,6 +609,17 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 					graj("machanie")
 				end
 			end },
+			{ if spacer.idzie() then "Stay here" else "Follow me", function()
+				if spacer.idzie() then
+					spacer.ustaw(false)
+					powiedz("Okay! I'll wait right here!", "nya")
+				else
+					stopRuch()
+					spacer.ustaw(true)
+					powiedz(if zakuta then "Okay, okay, I'm coming..." else "Yay! I'm right behind you!", if zakuta then "nya" else "jej")
+				end
+				ustawGuziki(glowneGuziki())
+			end },
 			{ if zakuta then "Uncuff" else "Cuff", function()
 				if zakuta then
 					odkuj()
@@ -579,8 +693,8 @@ function NpcAnime.start()
 			local a = Instance.new("Animation")
 			a.AnimationId = id
 			local t = animator:LoadAnimation(a)
-			t.Looped = nazwa == "stanie" or string.sub(nazwa, 1, 6) == "taniec"
-			t.Priority = if nazwa == "stanie" then Enum.AnimationPriority.Idle else Enum.AnimationPriority.Action
+			t.Looped = nazwa == "stanie" or nazwa == "chod" or string.sub(nazwa, 1, 6) == "taniec"
+			t.Priority = if nazwa == "stanie" then Enum.AnimationPriority.Idle elseif nazwa == "chod" then Enum.AnimationPriority.Movement else Enum.AnimationPriority.Action
 			sciezki[nazwa] = t
 		end
 		sciezki.stanie:Play()
@@ -608,11 +722,12 @@ function NpcAnime.start()
 				end)
 			end
 		end
-		menu(model, root, graj, stopRuch)
+		local spacer = chodzenie(model, humanoid, root, sciezki.chod)
+		menu(model, root, graj, stopRuch, spacer)
 
 		while model.Parent do
 			task.wait(los:NextNumber(CO_ILE_MACHA.Min, CO_ILE_MACHA.Max))
-			if not model:FindFirstChild("Kajdanki") and not (teraz and teraz.IsPlaying) then
+			if not spacer.idzie() and not model:FindFirstChild("Kajdanki") and not (teraz and teraz.IsPlaying) then
 				graj("machanie")
 			end
 		end

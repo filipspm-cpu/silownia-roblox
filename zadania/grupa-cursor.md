@@ -10,6 +10,7 @@ Ten plik zmienia tylko grupa `cursor`.
 24. Menu rozmowy z Mimi (`NPC_Anime`): taniec, żarty, papier-kamień-nożyce, koktajl, konfetti, doping i porady. Bez wpływu na pieniądze i stan gry. Sprawdzone w Play na komputerze: otwieranie, wszystkie przyciski, animacje i zamykanie X. Nie sprawdzono: telefon, wygląd kubka z koktajlem z bliska, zamykanie po odejściu.
 25. Natalkę (`NPC_Anime`) da się zakuć i odkuć kajdankami jak przy aresztowaniu, pod przyszłego policjanta. Tylko wygląd u gracza. Sprawdzone w Play: przycisk Cuff/Uncuff, kajdanki na nadgarstkach. Kajdanki przebudowane (obręcze, zawiasy, zamki, ogniwa), ręce z przodu; nowy wygląd sprawdzony na nieruchomym podglądzie. Nie sprawdzono: nowe kajdanki po kliknięciu Cuff w Play, telefon. Po odkuciu lecą serduszka.
 26. Natalka ma krótkie dźwięki przy rozmowie i brzęk kajdanek (tabela `DZWIEKI` w `NpcAnime.luau`). Dźwięki wczytują się w grze; w menu po kliknięciu jeszcze nie sprawdzone.
+27. Natalka chodzi za graczem po jego śladach (przycisk Follow me / Stay here). Ruch widzi tylko ten gracz. Sprawdzone w Play na kopii: idzie, zatrzymuje się i rusza dalej. Nie sprawdzono: przycisk w menu, schody, chodzenie w kajdankach, telefon.
 
 ## Prośby do innych
 
