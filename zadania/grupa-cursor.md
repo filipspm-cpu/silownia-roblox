@@ -4,8 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-16. Bramka otwiera się sama, gdy gracz przez nią przechodzi. Dźwięk jest krótszy i łagodniejszy.
-15. Klienci pojawiają się z torbą sportową, pokazują telefon z kodem QR i przechodzą przez bramkę. Bramka ma dźwięk i animację.
+Nic.
 
 ## Prośby do innych
 
@@ -32,3 +31,5 @@ Ten plik zmienia tylko grupa `cursor`.
 12. Na telefonie Cash, Rating i Memberships stoją w jednym rzędzie jak na komputerze, a zegar jest w prawym górnym rogu. Na wąskim ekranie zegar jest pod plakietkami, na środku. Sprawdzone w Studio na komputerze, na iPhonie 17 Pro i na iPhonie 7 (poziomo i pionowo).
 13. Na telefonie Cash nie nachodzi już na menu Roblox po lewej. Sprawdzone w Studio na iPhonie 17 Pro poziomo i pionowo, na iPhonie 7 poziomo i na komputerze.
 14. Cash, Rating, Memberships i zegar na telefonie już się nie trzęsą. Sprawdzone w Studio na iPhonie 17 Pro poziomo i pionowo oraz na komputerze.
+15. Klienci pojawiają się z torbą sportową, pokazują telefon z kodem QR i przechodzą przez bramkę. Bramka otwiera skrzydła i gra dźwięk. Sprawdzone w Studio po Play: torba na plecach, telefon w dłoni, ekran z kodem włączony przy czytniku, skrzydła się otwierają.
+16. Gdy gracz wchodzi na pas bramki, skrzydła otwierają się same i zamykają po przejściu. Dźwięk jest krótszy i cichszy. Sprawdzone w Studio po Play: przy graczu otworzył się tylko jego pas, po odejściu skrzydła się zamknęły, nowy dźwięk się uruchomił. Nie słuchałem go na słuchawkach.

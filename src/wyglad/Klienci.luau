@@ -1,0 +1,164 @@
+-- Pokaz klientów przy bramce. Wygląd i ruch na ekranie, bez wpływu na pieniądze.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Bramka = require(script.Parent:WaitForChild("Bramka"))
+local Ekwipunek = require(script.Parent:WaitForChild("Ekwipunek"))
+
+local Klienci = {}
+
+local CHOD = "rbxassetid://507777826"
+local STOJ = "rbxassetid://507766388"
+
+local function graj(humanoid: Humanoid, id: string, petla: boolean): AnimationTrack?
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = humanoid
+	end
+	for _, track in animator:GetPlayingAnimationTracks() do
+		track:Stop(0.15)
+	end
+	local animacja = Instance.new("Animation")
+	animacja.AnimationId = id
+	local ok, track = pcall(function()
+		return animator:LoadAnimation(animacja)
+	end)
+	if ok and track then
+		track.Looped = petla
+		track:Play()
+		return track
+	end
+	return nil
+end
+
+local function dojdz(humanoid: Humanoid, punkt: Vector3): boolean
+	humanoid:MoveTo(punkt)
+	local doszedl = false
+	local polaczenie = humanoid.MoveToFinished:Connect(function(ok)
+		doszedl = ok
+	end)
+	local start = os.clock()
+	while humanoid.Parent and os.clock() - start < 12 do
+		if doszedl then
+			break
+		end
+		local root = humanoid.Parent:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") and (root.Position - punkt).Magnitude < 2.2 then
+			doszedl = true
+			break
+		end
+		task.wait(0.1)
+	end
+	polaczenie:Disconnect()
+	return doszedl
+end
+
+local function wzory(): { Model }
+	local folder = ReplicatedStorage:FindFirstChild("Ludzie")
+	local lista = {}
+	if folder then
+		for _, dziecko in folder:GetChildren() do
+			if dziecko:IsA("Model") and dziecko:FindFirstChildOfClass("Humanoid") then
+				table.insert(lista, dziecko)
+			end
+		end
+	end
+	return lista
+end
+
+local function przeprowadz(numerKolejny: number)
+	local lista = wzory()
+	if #lista == 0 then
+		return
+	end
+	local pas = Bramka.zajmij()
+	if not pas then
+		return
+	end
+
+	local scan = Bramka.marker("Lane" .. pas .. "_Scan")
+	local przez = Bramka.marker("Lane" .. pas .. "_Through")
+	local wyjscie = Bramka.marker("Lane" .. pas .. "_Exit")
+	if not (scan and przez and wyjscie) then
+		Bramka.zwolnij(pas)
+		return
+	end
+
+	local wzor = lista[(numerKolejny - 1) % #lista + 1]
+	local model = wzor:Clone()
+	model.Name = "Klient_" .. numerKolejny
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not (humanoid and root and root:IsA("BasePart")) then
+		model:Destroy()
+		Bramka.zwolnij(pas)
+		return
+	end
+
+	humanoid.WalkSpeed = 8
+	humanoid.JumpPower = 0
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+		end
+	end
+	root.Anchored = false
+
+	local folder = workspace:FindFirstChild("KlienciWyglad")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "KlienciWyglad"
+		folder.Parent = workspace
+	end
+	model.Parent = folder
+
+	local kierunek = (scan.Position - wyjscie.Position)
+	kierunek = Vector3.new(kierunek.X, 0, kierunek.Z)
+	if kierunek.Magnitude < 0.1 then
+		kierunek = Vector3.new(-1, 0, 0)
+	else
+		kierunek = kierunek.Unit
+	end
+	local start = scan.Position + kierunek * 12 + Vector3.new(0, 3, 0)
+	model:PivotTo(CFrame.lookAt(start, start - kierunek))
+	Ekwipunek.ubierz(model)
+
+	graj(humanoid, CHOD, true)
+	dojdz(humanoid, scan.Position + Vector3.new(0, 3, 0))
+
+	graj(humanoid, STOJ, true)
+	model:PivotTo(CFrame.lookAt(root.Position, root.Position - kierunek))
+	Ekwipunek.pokazTelefon(model, true)
+	task.wait(1.1)
+
+	Bramka.otworz(pas)
+	Ekwipunek.pokazTelefon(model, false)
+	graj(humanoid, CHOD, true)
+	dojdz(humanoid, przez.Position + Vector3.new(0, 3, 0))
+	dojdz(humanoid, wyjscie.Position + Vector3.new(0, 3, 0))
+	dojdz(humanoid, wyjscie.Position - kierunek * 8 + Vector3.new(0, 3, 0))
+
+	Bramka.zamknij(pas)
+	Bramka.zwolnij(pas)
+	model:Destroy()
+end
+
+function Klienci.start()
+	task.spawn(function()
+		local folder = ReplicatedStorage:WaitForChild("Ludzie", 8)
+		local bramka = workspace:WaitForChild("MyGym_EntryGate", 8)
+		if not (folder and bramka) then
+			warn("Brak modeli ludzi albo bramki, klienci się nie pojawią.")
+			return
+		end
+		local numer = 0
+		while true do
+			numer += 1
+			task.spawn(przeprowadz, numer)
+			task.wait(7)
+		end
+	end)
+end
+
+return Klienci
