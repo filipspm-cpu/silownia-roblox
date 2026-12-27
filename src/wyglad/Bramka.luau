@@ -1,11 +1,11 @@
--- Otwiera skrzydła bramek z mapy i gra krótki dźwięk udanej płatności. Niczego nie liczy.
+-- Otwiera skrzydła bramek z mapy zapala zielony ekran tabletu i gra dźwięk skanera. Niczego nie liczy.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
 local Bramka = {}
 
-local DZWIEK = "rbxassetid://135165335432475"
+local DZWIEK = "rbxasset://sounds/electronicpingshort.wav" -- krótkie piknięcie skanera
 local BRAMKI = {
 	"MyGym_EntryGate",
 	"MyGym_ExitGate_L3",
@@ -31,6 +31,7 @@ type Brama = {
 	powody: { [number]: { [string]: boolean } },
 	generacja: { [number]: number },
 	odtwarzacz: AudioPlayer?,
+	drugi: AudioPlayer?,
 	gotowa: boolean,
 }
 
@@ -50,6 +51,7 @@ local function nowa(nazwa: string): Brama
 		powody = { [1] = {}, [2] = {} },
 		generacja = {},
 		odtwarzacz = nil,
+		drugi = nil,
 		gotowa = false,
 	}
 	bramy[nazwa] = brama
@@ -137,6 +139,16 @@ local function przygotujDzwiek(brama: Brama, root: BasePart)
 	doKorektora.TargetName = "Input"
 	doKorektora.Parent = root
 
+	local drugi = player:Clone()
+	drugi.Name = "Pikniecie2"
+	drugi.Parent = root
+	local drugiPrzewod = Instance.new("Wire")
+	drugiPrzewod.SourceInstance = drugi
+	drugiPrzewod.TargetInstance = korektor
+	drugiPrzewod.TargetName = "Input"
+	drugiPrzewod.Parent = root
+	brama.drugi = drugi
+
 	local doGlosnika = Instance.new("Wire")
 	doGlosnika.SourceInstance = korektor
 	doGlosnika.TargetInstance = glosnik
@@ -161,6 +173,7 @@ local function przygotuj(nazwa: string): Model?
 		return model
 	end
 
+	local korzen = model:FindFirstChild("Root")
 	for _, zawias in zawiasy:GetChildren() do
 		if zawias:IsA("BasePart") then
 			local nazwaSkrzydla = string.gsub(zawias.Name, "Hinge_", "")
@@ -177,7 +190,10 @@ local function przygotuj(nazwa: string): Model?
 				kat = if type(kat) == "number" then kat else 90,
 				alpha = 0,
 				zawias = zawias.CFrame,
-				os = if typeof(os) == "Vector3" and os.Magnitude > 0.1 then os.Unit else nil,
+				-- Oś jest zapisana w układzie bramki, a obrót liczymy w świecie.
+				os = if typeof(os) == "Vector3" and os.Magnitude > 0.1
+					then (if korzen and korzen:IsA("BasePart") then korzen.CFrame:VectorToWorldSpace(os.Unit) else os.Unit)
+					else nil,
 				czesci = czesci,
 			}
 		end
@@ -234,8 +250,8 @@ end
 
 local function animuj(brama: Brama, numer: number, cel: number)
 	local nazwy = brama.pasy[numer]
-	if not nazwy then
-		return
+	if not nazwy or brama.skrzydla.Tripod then
+		return -- kołowrót obraca dopiero przechodząca osoba
 	end
 	brama.generacja[numer] = (brama.generacja[numer] or 0) + 1
 	local id = brama.generacja[numer]
@@ -281,11 +297,78 @@ local function zagraj(brama: Brama)
 	if not player then
 		return
 	end
+	-- Wejście: dwa tony w górę. Wyjście: dwa tony w dół.
+	local wyjscie = string.find(brama.nazwa, "Exit", 1, true) ~= nil
+	player.PlaybackSpeed = if wyjscie then 1.5 else 1.1
 	player.TimePosition = 0
 	player:Play()
+	local drugi = brama.drugi
+	if drugi then
+		task.delay(0.13, function()
+			drugi.PlaybackSpeed = if wyjscie then 1.1 else 1.65
+			drugi.TimePosition = 0
+			drugi:Play()
+		end)
+	end
 end
 
-local function ustawPowod(nazwaBramki: string, numer: number, powod: string, tak: boolean)
+function Bramka.tablet(numer: number, nazwaBramki: string): BasePart?
+	local model = modelBramki(nazwaBramki)
+	local skanery = model and model:FindFirstChild("Skanery")
+	local ekran = skanery and skanery:FindFirstChild("Skaner_" .. numer)
+	if ekran and ekran:IsA("BasePart") then
+		return ekran
+	end
+	return nil
+end
+
+local function ekranZielony(nazwaBramki: string, numer: number, tak: boolean)
+	local tablet = Bramka.tablet(numer, nazwaBramki)
+	local gui = tablet and tablet:FindFirstChild("Gui")
+	local ok = gui and gui:FindFirstChild("Ok")
+	if ok and ok:IsA("Frame") then
+		ok.Visible = tak
+	end
+end
+
+-- Zielony ekran tylko na chwilę po zeskanowaniu kodu.
+local skany: { [string]: number } = {}
+local function potwierdz(brama: Brama, numer: number)
+	local klucz = brama.nazwa .. numer
+	local id = (skany[klucz] or 0) + 1
+	skany[klucz] = id
+	zagraj(brama)
+	ekranZielony(brama.nazwa, numer, true)
+	task.delay(1.8, function()
+		if skany[klucz] == id then
+			ekranZielony(brama.nazwa, numer, false)
+		end
+	end)
+end
+
+-- Obraca kołowrót o jedno ramię, gdy ktoś przez niego przechodzi.
+function Bramka.obroc(numer: number, nazwaBramki: string)
+	local brama = bramy[nazwaBramki]
+	if not (brama and brama.skrzydla.Tripod) then
+		return
+	end
+	brama.generacja[numer] = (brama.generacja[numer] or 0) + 1
+	local id = brama.generacja[numer]
+	task.spawn(function()
+		local t0 = os.clock()
+		while brama.generacja[numer] == id do
+			local a = math.clamp((os.clock() - t0) / 0.55, 0, 1)
+			if a >= 1 then
+				ustaw(brama, "Tripod", 0) -- po obrocie o jedno ramię wygląda tak samo jak na starcie
+				return
+			end
+			ustaw(brama, "Tripod", a * (2 - a))
+			task.wait()
+		end
+	end)
+end
+
+local function ustawPowod(nazwaBramki: string, numer: number, powod: string, tak: boolean, skan: boolean?)
 	przygotuj(nazwaBramki)
 	local brama = bramy[nazwaBramki]
 	if not brama then
@@ -294,8 +377,10 @@ local function ustawPowod(nazwaBramki: string, numer: number, powod: string, tak
 	local bylo = chceOtwarte(brama, numer)
 	brama.powody[numer][powod] = if tak then true else nil
 	local jest = chceOtwarte(brama, numer)
+	if tak and skan then
+		potwierdz(brama, numer)
+	end
 	if jest and not bylo then
-		zagraj(brama)
 		animuj(brama, numer, 1)
 	elseif bylo and not jest then
 		animuj(brama, numer, 0)
@@ -305,6 +390,9 @@ end
 local function czekaj(nazwaBramki: string, numer: number, cel: number)
 	local brama = bramy[nazwaBramki]
 	if not brama then
+		return
+	end
+	if brama.skrzydla.Tripod then
 		return
 	end
 	local nazwy = brama.pasy[numer]
@@ -330,9 +418,15 @@ function Bramka.marker(nazwa: string, nazwaBramki: string?): BasePart?
 	return nil
 end
 
-local function pasDla(nazwaBramki: string, pozycja: Vector3): number?
+local function czyWyjscie(nazwaBramki: string): boolean
+	return string.find(nazwaBramki, "ExitGate", 1, true) ~= nil
+end
+
+local function pasDla(nazwaBramki: string, pozycja: Vector3): (number?, boolean, number)
 	local najlepszy = nil
 	local najblizej = math.huge
+	local odWyjscia = false
+	local dalej = 0 -- ile studów za środkiem bramki
 	for numer = 1, 2 do
 		local scan = Bramka.marker("Lane" .. numer .. "_Scan", nazwaBramki)
 		local wyjscie = Bramka.marker("Lane" .. numer .. "_Exit", nazwaBramki)
@@ -349,12 +443,23 @@ local function pasDla(nazwaBramki: string, pozycja: Vector3): number?
 					if bok < najblizej then
 						najblizej = bok
 						najlepszy = numer
+						odWyjscia = poOsi <= dlugosc * 0.5
+						dalej = poOsi - dlugosc * 0.5
 					end
 				end
 			end
 		end
 	end
-	return najlepszy
+	return najlepszy, odWyjscia, dalej
+end
+
+local function przyTablecie(nazwaBramki: string, numer: number, pozycja: Vector3): boolean
+	local tablet = Bramka.tablet(numer, nazwaBramki)
+	if not tablet then
+		return true
+	end
+	local d = tablet.Position - pozycja
+	return Vector3.new(d.X, 0, d.Z).Magnitude < 3.3
 end
 
 function Bramka.zajmij(nazwaBramki: string?): number?
@@ -382,7 +487,7 @@ end
 
 function Bramka.otworz(numer: number, nazwaBramki: string?)
 	local wybrana = nazwaBramki or BRAMKI[1]
-	ustawPowod(wybrana, numer, "klient", true)
+	ustawPowod(wybrana, numer, "klient", true, true)
 	czekaj(wybrana, numer, 1)
 end
 
@@ -406,9 +511,9 @@ function Bramka.sledzGracza()
 			przygotuj(nazwaBramki)
 		end
 		local gracz = Players.LocalPlayer
-		local stan: { [string]: { aktualny: number?, puszczony: number } } = {}
+		local stan: { [string]: { aktualny: number?, puszczony: number, dalej: number } } = {}
 		for _, nazwaBramki in BRAMKI do
-			stan[nazwaBramki] = { aktualny = nil, puszczony = 0 }
+			stan[nazwaBramki] = { aktualny = nil, puszczony = 0, dalej = 0 }
 		end
 		RunService.Heartbeat:Connect(function()
 			local postac = gracz.Character
@@ -416,9 +521,25 @@ function Bramka.sledzGracza()
 			for _, nazwaBramki in BRAMKI do
 				local wpis = stan[nazwaBramki]
 				local pas = nil
+				local odWyjscia = false
+				local dalej = 0
+				local skan = false
 				if root and root:IsA("BasePart") then
-					pas = pasDla(nazwaBramki, root.Position)
+					pas, odWyjscia, dalej = pasDla(nazwaBramki, root.Position)
 				end
+				if czyWyjscie(nazwaBramki) and pas and not wpis.aktualny and not odWyjscia then
+					pas = nil
+				end
+				if root and root:IsA("BasePart") and pas and pas ~= wpis.aktualny and dalej <= 0 then
+					-- Bramka otwiera się dopiero przy tablecie, a nie z daleka.
+					skan = przyTablecie(nazwaBramki, pas, root.Position)
+					if not skan then
+						pas = nil
+					end
+				elseif pas and pas == wpis.aktualny and wpis.dalej < -1.3 and dalej >= -1.3 then
+					Bramka.obroc(pas, nazwaBramki)
+				end
+				wpis.dalej = dalej
 				if pas ~= wpis.aktualny then
 					if wpis.aktualny and not pas then
 						local stary = wpis.aktualny
@@ -437,7 +558,7 @@ function Bramka.sledzGracza()
 						wpis.aktualny = pas
 						wpis.puszczony += 1
 						if pas then
-							ustawPowod(nazwaBramki, pas, "gracz", true)
+							ustawPowod(nazwaBramki, pas, "gracz", true, skan)
 						end
 					end
 				end

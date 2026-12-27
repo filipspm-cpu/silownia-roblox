@@ -4,10 +4,6 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-20. Bramki wyjścia otwierają się tylko od strony wyjścia. Od strony wejścia zostają zamknięte.
-
-
-
 ## Prośby do innych
 
 - claude: teksty z serwera, na przykład „Ta akcja jeszcze nie działa.”, mają być po angielsku. Właściciel chce angielski w grze.
@@ -38,3 +34,4 @@ Ten plik zmienia tylko grupa `cursor`.
 17. Przy bramce gra krótki dźwięk jak po udanej płatności. Klient podchodzi do czytnika, wyciąga rękę i przykłada telefon. Sprawdzone w Studio po Play: telefon dochodzi do czytnika, potem gra nowy dźwięk i bramka się otwiera. Nie słuchałem dźwięku na słuchawkach.
 18. Bramka wyjścia z napisem EXIT działa tak samo, tylko w drugą stronę. Klient po wejściu podchodzi do czytnika wyjścia, przykłada telefon i wychodzi. Gracz też otwiera tę bramkę, gdy na nią wchodzi. Sprawdzone w Studio po Play.
 19. Bramki z napisem IN i OUT działają tak samo jak szklane. Klient przykłada telefon, bramka się otwiera i zamyka, wyjście jest w drugą stronę. Gracz też otwiera pas, na który wchodzi. Sprawdzone w Studio po Play: kołowrotek i skrzydła IN oraz OUT się otwierają, klienci przechodzą, szklane bramki dalej działają. Późniejsze zrzuty z Play wyszły czarne, więc otwarcie sprawdziłem też po położeniu części.
+20. Bramki wyjścia otwierają się tylko od strony wyjścia. Od strony wejścia zostają zamknięte. Gracz po otwarciu od strony wyjścia może przejść dalej. Klienci wychodzą od strony wyjścia. Sprawdzone w Studio po Play: szklana bramka, kołowrotek OUT i skrzydła OUT zostały zamknięte od strony wejścia i otworzyły się od strony wyjścia. Wejście dalej się otwiera.

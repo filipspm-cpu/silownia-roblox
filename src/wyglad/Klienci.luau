@@ -1,27 +1,32 @@
--- Pokaz klientów przy bramce. Wygląd i ruch na ekranie, bez wpływu na pieniądze.
+-- Pokaz klientów przy bramkach i hydrancie. Wygląd i ruch na ekranie, bez wpływu na pieniądze.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Bramka = require(script.Parent:WaitForChild("Bramka"))
 local Ekwipunek = require(script.Parent:WaitForChild("Ekwipunek"))
+local Hydrant = require(script.Parent:WaitForChild("Hydrant"))
 
 local Klienci = {}
 
 local CHOD = "rbxassetid://507777826"
 local STOJ = "rbxassetid://507766388"
+local ILU_ZNAJOMYCH = 12
 local PARY = {
 	{ "MyGym_EntryGate", "MyGym_ExitGate_L3" },
 	{ "MyGym_EntryGate_L1", "MyGym_ExitGate_L1" },
 	{ "MyGym_EntryGate_L2", "MyGym_ExitGate_L2" },
 }
 
-local function graj(humanoid: Humanoid, id: string, petla: boolean): AnimationTrack?
+local znajomi: { Model } = {}
+
+local function graj(humanoid: Humanoid, id: string)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator then
 		animator = Instance.new("Animator")
 		animator.Parent = humanoid
 	end
 	for _, track in animator:GetPlayingAnimationTracks() do
-		track:Stop(0.15)
+		track:Stop(0.2)
 	end
 	local animacja = Instance.new("Animation")
 	animacja.AnimationId = id
@@ -29,33 +34,110 @@ local function graj(humanoid: Humanoid, id: string, petla: boolean): AnimationTr
 		return animator:LoadAnimation(animacja)
 	end)
 	if ok and track then
-		track.Looped = petla
-		track:Play()
-		return track
+		track.Looped = true
+		track:Play(0.2)
 	end
-	return nil
 end
 
-local function dojdz(humanoid: Humanoid, punkt: Vector3): boolean
-	humanoid:MoveTo(punkt)
-	local doszedl = false
-	local polaczenie = humanoid.MoveToFinished:Connect(function(ok)
-		doszedl = ok
-	end)
-	local start = os.clock()
-	while humanoid.Parent and os.clock() - start < 12 do
-		if doszedl then
-			break
-		end
-		local root = humanoid.Parent:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") and (root.Position - punkt).Magnitude < 2.2 then
-			doszedl = true
-			break
-		end
-		task.wait(0.1)
+local function plasko(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Idzie prosto do punktu. Kończy, gdy jest blisko albo gdy go minie, więc nigdy nie stoi i nie czeka.
+local function dojdz(humanoid: Humanoid, root: BasePart, punkt: Vector3, blisko: number)
+	humanoid.AutoRotate = true
+	local poczatek = plasko(punkt - root.Position)
+	if poczatek.Magnitude < blisko then
+		return
 	end
-	polaczenie:Disconnect()
-	return doszedl
+	local kierunek = poczatek.Unit
+	local najblizej = poczatek.Magnitude
+	local postep = os.clock()
+	while root.Parent do
+		local reszta = plasko(punkt - root.Position)
+		if reszta.Magnitude < blisko or (reszta:Dot(kierunek) <= 0 and reszta.Magnitude < 1.5) then
+			return
+		end
+		if reszta.Magnitude < najblizej - 0.1 then
+			najblizej = reszta.Magnitude
+			postep = os.clock()
+		elseif os.clock() - postep > 1.5 then
+			-- Coś go zatrzymało: przestaw go do celu zamiast blokować kolejkę.
+			root.CFrame = CFrame.lookAt(Vector3.zero, kierunek) + Vector3.new(punkt.X, root.Position.Y, punkt.Z)
+			return
+		end
+		humanoid:Move(reszta.Unit)
+		task.wait()
+	end
+end
+
+local function stan(humanoid: Humanoid, root: BasePart, kierunek: Vector3)
+	humanoid:Move(Vector3.zero)
+	graj(humanoid, STOJ)
+	humanoid.AutoRotate = false
+	local start = root.CFrame.Rotation
+	local cel = CFrame.lookAt(Vector3.zero, plasko(kierunek))
+	local t0 = os.clock()
+	while root.Parent do
+		local a = math.clamp((os.clock() - t0) / 0.3, 0, 1)
+		root.CFrame = start:Lerp(cel, a) + root.Position
+		root.AssemblyAngularVelocity = Vector3.zero
+		if a >= 1 then
+			break
+		end
+		task.wait()
+	end
+end
+
+-- Podejście do tabletu, skan kodu QR i przejście przez otwartą bramkę.
+local function przejdz(model: Model, humanoid: Humanoid, root: BasePart, brama: string, pas: number): boolean
+	local scan = Bramka.marker("Lane" .. pas .. "_Scan", brama)
+	local przez = Bramka.marker("Lane" .. pas .. "_Through", brama)
+	local wyjscie = Bramka.marker("Lane" .. pas .. "_Exit", brama)
+	if not (scan and przez and wyjscie) then
+		return false
+	end
+	local wPrzod = plasko(wyjscie.Position - scan.Position).Unit
+
+	graj(humanoid, CHOD)
+	if string.find(brama, "ExitGate", 1, true) then
+		local odScan = plasko(root.Position - scan.Position)
+		if odScan:Dot(wPrzod) > 1 then
+			local bok = Vector3.new(-wPrzod.Z, 0, wPrzod.X)
+			dojdz(humanoid, root, scan.Position - wPrzod * 4 + bok * 8, 1)
+		end
+	end
+	local tablet = Bramka.tablet(pas, brama)
+	if tablet then
+		local przod = plasko(tablet.CFrame.LookVector).Unit
+		local prawo = (-przod):Cross(Vector3.yAxis)
+		dojdz(humanoid, root, scan.Position - wPrzod * 5, 1)
+		dojdz(humanoid, root, scan.Position - wPrzod * 1.5, 0.8)
+		dojdz(humanoid, root, tablet.Position + przod * 1.85 - prawo * 0.7, 0.3)
+		stan(humanoid, root, -przod)
+		Ekwipunek.skanuj(model, tablet, function()
+			task.spawn(Bramka.otworz, pas, brama)
+		end)
+	else
+		dojdz(humanoid, root, scan.Position, 1)
+		stan(humanoid, root, wPrzod)
+		Bramka.otworz(pas, brama)
+	end
+
+	graj(humanoid, CHOD)
+	-- Najpierw na środek przejścia, potem prosto przez bramkę.
+	dojdz(humanoid, root, przez.Position - wPrzod * 2, 0.35)
+	dojdz(humanoid, root, przez.Position - wPrzod, 0.35)
+	Bramka.obroc(pas, brama)
+	dojdz(humanoid, root, przez.Position + wPrzod * 1.5, 0.35)
+	dojdz(humanoid, root, wyjscie.Position, 1)
+	task.spawn(function()
+		task.wait(0.6)
+		Bramka.zamknij(pas, brama)
+		Bramka.zwolnij(pas, brama)
+	end)
+	dojdz(humanoid, root, wyjscie.Position + wPrzod * 8, 1)
+	return true
 end
 
 local function wzory(): { Model }
@@ -71,30 +153,52 @@ local function wzory(): { Model }
 	return lista
 end
 
-local function przeprowadz(numerKolejny: number, bramaWejscia: string, bramaWyjscia: string)
+-- Pobiera wygląd znajomych gracza z Robloxa. Widzi ich tylko ten gracz.
+local function wczytajZnajomych()
+	local ok, strony = pcall(function()
+		return Players:GetFriendsAsync(Players.LocalPlayer.UserId)
+	end)
+	if not ok then
+		return
+	end
+	local lista = strony:GetCurrentPage()
+	Random.new():Shuffle(lista)
+	for i = 1, math.min(#lista, ILU_ZNAJOMYCH) do
+		local udane, model = pcall(function()
+			local opis = Players:GetHumanoidDescriptionFromUserIdAsync(lista[i].Id)
+			return Players:CreateHumanoidModelFromDescriptionAsync(opis, Enum.HumanoidRigType.R15)
+		end)
+		if udane and model then
+			model:SetAttribute("Znajomy", lista[i].DisplayName)
+			table.insert(znajomi, model)
+		end
+	end
+end
+
+local function wybierz(numer: number): Model?
+	if numer % 2 == 0 and #znajomi > 0 then
+		return znajomi[(numer // 2 - 1) % #znajomi + 1]
+	end
 	local lista = wzory()
 	if #lista == 0 then
-		return
+		return znajomi[1]
 	end
-	local pas = Bramka.zajmij(bramaWejscia)
-	if not pas then
-		return
-	end
+	return lista[(numer - 1) % #lista + 1]
+end
 
+local function przeprowadz(numer: number, bramaWejscia: string, bramaWyjscia: string)
+	local wzor = wybierz(numer)
+	local pas = wzor and Bramka.zajmij(bramaWejscia)
+	if not (wzor and pas) then
+		return
+	end
 	local scan = Bramka.marker("Lane" .. pas .. "_Scan", bramaWejscia)
-	local przez = Bramka.marker("Lane" .. pas .. "_Through", bramaWejscia)
 	local wyjscie = Bramka.marker("Lane" .. pas .. "_Exit", bramaWejscia)
-	if not (scan and przez and wyjscie) then
-		Bramka.zwolnij(pas, bramaWejscia)
-		return
-	end
-
-	local wzor = lista[(numerKolejny - 1) % #lista + 1]
 	local model = wzor:Clone()
-	model.Name = "Klient_" .. numerKolejny
+	model.Name = "Klient_" .. numer
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
-	if not (humanoid and root and root:IsA("BasePart")) then
+	if not (scan and wyjscie and humanoid and root and root:IsA("BasePart")) then
 		model:Destroy()
 		Bramka.zwolnij(pas, bramaWejscia)
 		return
@@ -102,13 +206,23 @@ local function przeprowadz(numerKolejny: number, bramaWejscia: string, bramaWyjs
 
 	humanoid.WalkSpeed = 8
 	humanoid.JumpPower = 0
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	local imie = model:GetAttribute("Znajomy")
+	if type(imie) == "string" then
+		humanoid.DisplayName = imie
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+		humanoid.NameDisplayDistance = 45
+	else
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
+			part.CollisionGroup = "Klienci"
 		end
 	end
-	root.Anchored = false
 
 	local folder = workspace:FindFirstChild("KlienciWyglad")
 	if not folder then
@@ -116,120 +230,58 @@ local function przeprowadz(numerKolejny: number, bramaWejscia: string, bramaWyjs
 		folder.Name = "KlienciWyglad"
 		folder.Parent = workspace
 	end
+	local wPrzod = plasko(wyjscie.Position - scan.Position).Unit
+	local start = scan.Position - wPrzod * 12 + Vector3.new(0, 3, 0)
+	model:PivotTo(CFrame.lookAt(start, start + wPrzod))
 	model.Parent = folder
-
-	local kierunek = (scan.Position - wyjscie.Position)
-	kierunek = Vector3.new(kierunek.X, 0, kierunek.Z)
-	if kierunek.Magnitude < 0.1 then
-		kierunek = Vector3.new(-1, 0, 0)
-	else
-		kierunek = kierunek.Unit
-	end
-	local start = scan.Position + kierunek * 12 + Vector3.new(0, 3, 0)
-	model:PivotTo(CFrame.lookAt(start, start - kierunek))
 	Ekwipunek.ubierz(model)
 
-	graj(humanoid, CHOD, true)
-	dojdz(humanoid, scan.Position + Vector3.new(0, 3, 0))
-
-	graj(humanoid, STOJ, true)
-	local czytnik = Bramka.marker("Reader_" .. pas, bramaWejscia)
-	if czytnik then
-		local odCzytnika = scan.Position - czytnik.Position
-		odCzytnika = Vector3.new(odCzytnika.X, 0, odCzytnika.Z)
-		if odCzytnika.Magnitude < 0.1 then
-			odCzytnika = Vector3.new(-1, 0, 0)
-		end
-		local podejscie = czytnik.Position + odCzytnika.Unit * 1.65
-		graj(humanoid, CHOD, true)
-		dojdz(humanoid, podejscie + Vector3.new(0, 3, 0))
-		graj(humanoid, STOJ, true)
-		local patrzy = Vector3.new(czytnik.Position.X, root.Position.Y, czytnik.Position.Z)
-		model:PivotTo(CFrame.lookAt(root.Position, patrzy))
-		Ekwipunek.przyloz(model, czytnik.Position)
-	else
-		model:PivotTo(CFrame.lookAt(root.Position, root.Position - kierunek))
-		Ekwipunek.pokazTelefon(model, true)
-		task.wait(1.1)
+	if not przejdz(model, humanoid, root, bramaWejscia, pas) then
+		Bramka.zwolnij(pas, bramaWejscia)
+		model:Destroy()
+		return
 	end
 
-	Bramka.otworz(pas, bramaWejscia)
-	Ekwipunek.pokazTelefon(model, false)
-	graj(humanoid, CHOD, true)
-	dojdz(humanoid, przez.Position + Vector3.new(0, 3, 0))
-	dojdz(humanoid, wyjscie.Position + Vector3.new(0, 3, 0))
-	dojdz(humanoid, wyjscie.Position - kierunek * 8 + Vector3.new(0, 3, 0))
+	-- Hydrant stoi przy bramkach poziomu 3.
+	if bramaWejscia == "MyGym_EntryGate" and Hydrant.zajmij(true) then
+		local ok, err = pcall(function()
+			local miejsce, patrzy = Hydrant.miejsce()
+			if miejsce and patrzy then
+				graj(humanoid, CHOD)
+				dojdz(humanoid, root, miejsce - patrzy * 3, 1)
+				dojdz(humanoid, root, miejsce, 0.3)
+				stan(humanoid, root, patrzy)
+				Hydrant.skanuj(model)
+				Hydrant.napij(model)
+				graj(humanoid, CHOD)
+				dojdz(humanoid, root, miejsce - patrzy * 3, 1)
+			end
+		end)
+		Hydrant.zwolnij()
+		if not ok then
+			warn(err)
+		end
+	end
 
-	Bramka.zamknij(pas, bramaWejscia)
-	Bramka.zwolnij(pas, bramaWejscia)
-
+	graj(humanoid, STOJ)
+	humanoid:Move(Vector3.zero)
 	local pasWyjscia = nil
 	local czekanie = os.clock()
-	while model.Parent and os.clock() - czekanie < 8 do
+	while model.Parent and os.clock() - czekanie < 15 do
 		pasWyjscia = Bramka.zajmij(bramaWyjscia)
 		if pasWyjscia then
 			break
 		end
 		task.wait(0.3)
 	end
-	if not pasWyjscia then
-		model:Destroy()
-		return
-	end
-
-	local scanW = Bramka.marker("Lane" .. pasWyjscia .. "_Scan", bramaWyjscia)
-	local przezW = Bramka.marker("Lane" .. pasWyjscia .. "_Through", bramaWyjscia)
-	local wyjscieW = Bramka.marker("Lane" .. pasWyjscia .. "_Exit", bramaWyjscia)
-	if not (scanW and przezW and wyjscieW) then
+	if pasWyjscia and not przejdz(model, humanoid, root, bramaWyjscia, pasWyjscia) then
 		Bramka.zwolnij(pasWyjscia, bramaWyjscia)
-		model:Destroy()
-		return
 	end
-
-	local kierunekW = scanW.Position - wyjscieW.Position
-	kierunekW = Vector3.new(kierunekW.X, 0, kierunekW.Z)
-	if kierunekW.Magnitude < 0.1 then
-		kierunekW = Vector3.new(1, 0, 0)
-	else
-		kierunekW = kierunekW.Unit
-	end
-
-	graj(humanoid, CHOD, true)
-	dojdz(humanoid, scanW.Position + Vector3.new(0, 3, 0))
-	graj(humanoid, STOJ, true)
-
-	local czytnikW = Bramka.marker("Reader_" .. pasWyjscia, bramaWyjscia)
-	if czytnikW then
-		local odCzytnika = scanW.Position - czytnikW.Position
-		odCzytnika = Vector3.new(odCzytnika.X, 0, odCzytnika.Z)
-		if odCzytnika.Magnitude < 0.1 then
-			odCzytnika = kierunekW
-		end
-		local podejscie = czytnikW.Position + odCzytnika.Unit * 1.65
-		graj(humanoid, CHOD, true)
-		dojdz(humanoid, podejscie + Vector3.new(0, 3, 0))
-		graj(humanoid, STOJ, true)
-		local patrzy = Vector3.new(czytnikW.Position.X, root.Position.Y, czytnikW.Position.Z)
-		model:PivotTo(CFrame.lookAt(root.Position, patrzy))
-		Ekwipunek.przyloz(model, czytnikW.Position)
-	else
-		Ekwipunek.pokazTelefon(model, true)
-		task.wait(1.1)
-	end
-
-	Bramka.otworz(pasWyjscia, bramaWyjscia)
-	Ekwipunek.pokazTelefon(model, false)
-	graj(humanoid, CHOD, true)
-	dojdz(humanoid, przezW.Position + Vector3.new(0, 3, 0))
-	dojdz(humanoid, wyjscieW.Position + Vector3.new(0, 3, 0))
-	dojdz(humanoid, wyjscieW.Position - kierunekW * 8 + Vector3.new(0, 3, 0))
-
-	Bramka.zamknij(pasWyjscia, bramaWyjscia)
-	Bramka.zwolnij(pasWyjscia, bramaWyjscia)
 	model:Destroy()
 end
 
 function Klienci.start()
+	task.spawn(wczytajZnajomych)
 	task.spawn(function()
 		local folder = ReplicatedStorage:WaitForChild("Ludzie", 8)
 		local wszystkie = folder ~= nil

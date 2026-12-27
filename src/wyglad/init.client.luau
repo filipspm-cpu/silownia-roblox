@@ -9,6 +9,7 @@ local Pasek = require(script:WaitForChild("Pasek"))
 local NpcWlasciciel = require(script:WaitForChild("NpcWlasciciel"))
 local Klienci = require(script:WaitForChild("Klienci"))
 local Bramka = require(script:WaitForChild("Bramka"))
+local Hydrant = require(script:WaitForChild("Hydrant"))
 
 local ekran = Instance.new("ScreenGui")
 ekran.Name = "Silownia"
@@ -28,6 +29,7 @@ end)
 
 Klienci.start()
 Bramka.sledzGracza()
+Hydrant.start()
 
 Siec.Zdarzenie.OnClientEvent:Connect(function(nazwa: string, dane: any)
 	if nazwa == "stan" then
