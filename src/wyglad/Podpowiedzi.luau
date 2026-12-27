@@ -19,6 +19,7 @@ local KOLORY = {
 	{ "Tip jar", Color3.fromRGB(226, 160, 40) },
 	{ "Toilet paper", Color3.fromRGB(32, 156, 168) },
 	{ "Basketball", Color3.fromRGB(232, 112, 48) },
+	{ "Mimi", Color3.fromRGB(240, 120, 170) },
 }
 
 local function kolorDla(prompt: ProximityPrompt): Color3
