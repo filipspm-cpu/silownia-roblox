@@ -4,7 +4,7 @@ Ten plik zmienia tylko grupa `cursor`.
 
 ## Teraz robię
 
-21. Ekran komputera MY GYM OS ma wyglądać jak pulpit z dużymi kafelkami aplikacji i sklepem w kartach. Ma być czytelny i łatwy w obsłudze.
+21. Ekran komputera MY GYM OS ma wyglądać jak pulpit z dużymi kafelkami aplikacji i sklepem w kartach. Ma być czytelny, ładniejszy i mieć krótkie animacje otwierania, kafelków i kart.
 
 ## Prośby do innych
 
