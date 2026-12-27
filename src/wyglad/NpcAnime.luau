@@ -401,7 +401,7 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 					graj("machanie")
 				else
 					zakuj()
-					powiedz("Hey! I'm not a criminal! I'll wait for the officer...")
+					powiedz("Ohhhhhh nooo! I'm not a criminal! I'll wait for the officer...")
 				end
 				ustawGuziki(glowneGuziki())
 			end },
