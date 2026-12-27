@@ -22,6 +22,17 @@ local RUCHY = {
 	taniec2 = "rbxassetid://507776043",
 	taniec3 = "rbxassetid://507777268",
 }
+-- Dźwięki ze sklepu Robloxa. Żeby zmienić dźwięk, podmień numer.
+local DZWIEKI = {
+	czesc = "rbxassetid://126659847005704",
+	chichot = "rbxassetid://122153687786981",
+	jej = "rbxassetid://73662226443282",
+	nya = "rbxassetid://137965684634919",
+	uwu = "rbxassetid://139219844119994",
+	ojej = "rbxassetid://133468913802228",
+	kajdanki = "rbxassetid://9114764435",
+}
+local GLOSNOSC = 0.6
 local ZARTY = {
 	"Why did the dumbbell go to school? It wanted to be a smartbell!",
 	"I told my muscles a joke. They cracked up!",
@@ -329,8 +340,31 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 	pole.Size = UDim2.new(1, -40, 0, 160)
 	pole.Parent = okno
 
+	local dzwieki: { [string]: Sound } = {}
+	for nazwa, id in DZWIEKI do
+		local d = Instance.new("Sound")
+		d.Name = "Glos_" .. nazwa
+		d.SoundId = id
+		d.Volume = GLOSNOSC
+		d.RollOffMinDistance, d.RollOffMaxDistance = 10, 60
+		d.Parent = root
+		dzwieki[nazwa] = d
+	end
+	-- Nowy głos ucisza poprzedni. Brzęk kajdanek gra osobno.
+	local function glos(nazwa: string)
+		for n, d in dzwieki do
+			if n ~= "kajdanki" then
+				d:Stop()
+			end
+		end
+		dzwieki[nazwa]:Play()
+	end
+
 	local numerMowy = 0
-	local function powiedz(tekst: string)
+	local function powiedz(tekst: string, dzwiek: string?)
+		if dzwiek then
+			glos(dzwiek)
+		end
 		numerMowy += 1
 		local moj = numerMowy
 		mowa.Text = tekst
@@ -399,13 +433,13 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 			local jej = los:NextInteger(1, 3)
 			local wynik = (i - jej) % 3
 			if wynik == 0 then
-				powiedz("I picked " .. ZNAKI[jej] .. " too! It's a tie!")
+				powiedz("I picked " .. ZNAKI[jej] .. " too! It's a tie!", "chichot")
 				graj("smiech")
 			elseif wynik == 1 then
-				powiedz("I picked " .. ZNAKI[jej] .. ". You win! So good!")
+				powiedz("I picked " .. ZNAKI[jej] .. ". You win! So good!", "jej")
 				graj("doping")
 			else
-				powiedz("I picked " .. ZNAKI[jej] .. ". I win! Hehe!")
+				powiedz("I picked " .. ZNAKI[jej] .. ". I win! Hehe!", "chichot")
 				graj("taniec3", 4)
 			end
 		end })
@@ -418,7 +452,7 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 	glowneGuziki = function()
 		return {
 			{ "Say hi", function()
-				powiedz("Hi hi, " .. gracz.DisplayName .. "! Welcome to the gym!")
+				powiedz("Hi hi, " .. gracz.DisplayName .. "! Welcome to the gym!", "czesc")
 				if not zakuta then
 					graj("machanie")
 				end
@@ -428,25 +462,25 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 					powiedz("I can't dance in cuffs! Uncuff me first!")
 					return
 				end
-				powiedz("Watch my moves!")
+				powiedz("Watch my moves!", "jej")
 				graj("taniec" .. los:NextInteger(1, 3), 8)
 			end },
 			{ "Tell a joke", function()
-				powiedz(losowy(ZARTY))
+				powiedz(losowy(ZARTY), "chichot")
 				if not zakuta then
 					graj("smiech")
 				end
 			end },
 			{ "Mini game", function()
 				ustawGuziki(gra)
-				powiedz(if zakuta then "I can try... but my hands are cuffed!" else "Rock, paper, scissors! Pick one!")
+				powiedz(if zakuta then "I can try... but my hands are cuffed!" else "Rock, paper, scissors! Pick one!", "nya")
 			end },
 			{ "Smoothie", function()
 				if zakuta then
 					powiedz("I can't hold a cup like this!")
 					return
 				end
-				powiedz("Strawberry! My favorite! Thank you!")
+				powiedz("Strawberry! My favorite! Thank you!", "uwu")
 				graj("doping")
 				koktajl(model)
 			end },
@@ -455,19 +489,19 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 				if glowa and glowa:IsA("BasePart") then
 					konfetti(glowa)
 				end
-				powiedz("Yaaay! Party time!")
+				powiedz("Yaaay! Party time!", "jej")
 				if not zakuta then
 					graj("doping")
 				end
 			end },
 			{ "Cheer me on", function()
-				powiedz(losowy(DOPING))
+				powiedz(losowy(DOPING), "jej")
 				if not zakuta then
 					graj("doping")
 				end
 			end },
 			{ "Gym tip", function()
-				powiedz(losowy(PORADY))
+				powiedz(losowy(PORADY), "nya")
 				if not zakuta then
 					graj("machanie")
 				end
@@ -479,11 +513,13 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 					if glowa and glowa:IsA("BasePart") then
 						serduszka(glowa)
 					end
-					powiedz("Phew! Thanks. I'll wait for the officer next time!")
+					powiedz("Phew! Thanks. I'll wait for the officer next time!", "uwu")
+					dzwieki.kajdanki:Play()
 					graj("machanie")
 				else
 					zakuj()
-					powiedz("Ohhhhhh nooo! I'm not a criminal! I'll wait for the officer...")
+					powiedz("Ohhhhhh nooo! I'm not a criminal! I'll wait for the officer...", "ojej")
+					dzwieki.kajdanki:Play()
 				end
 				ustawGuziki(glowneGuziki())
 			end },
@@ -514,7 +550,7 @@ local function menu(model: Instance, root: BasePart, graj: (string, number?) -> 
 		skala.Scale = cel * 0.8
 		ekran.Enabled = true
 		TweenService:Create(skala, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = cel }):Play()
-		powiedz(if zakuta then "I'm still cuffed... waiting for the officer!" else "Hiii! I'm " .. IMIE .. "! What do you want to do?")
+		powiedz(if zakuta then "I'm still cuffed... waiting for the officer!" else "Hiii! I'm " .. IMIE .. "! What do you want to do?", if zakuta then "ojej" else "czesc")
 		if not zakuta then
 			graj("machanie")
 		end
